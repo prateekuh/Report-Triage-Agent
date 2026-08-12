@@ -46,6 +46,9 @@ nav button.act{background:var(--ac-l);color:var(--ac);font-weight:600}
 nav button:disabled{opacity:.4;cursor:not-allowed}
 nav svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;
         stroke-linecap:round;stroke-linejoin:round}
+.navcount{margin-left:auto;background:var(--bad);color:#fff;font-size:10px;font-weight:700;
+          padding:1px 7px;border-radius:20px;line-height:1.5}
+.navcount.hide{display:none}
 .spacer{flex:1}
 .who{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r);
      border:1px solid var(--line);margin-top:10px}
@@ -232,10 +235,14 @@ body.dark header{background:rgba(23,23,31,.85)}
 .hdri{width:16px;height:16px;fill:none;stroke:var(--ac);stroke-width:1.9;
       stroke-linecap:round;stroke-linejoin:round}
 .hdr h2 em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--dim)}
-.legend{display:flex;gap:14px;font-size:11.5px;color:var(--dim)}
-.legend span{display:flex;align-items:center;gap:5px}
+.legend{display:flex;gap:8px;font-size:11.5px;color:var(--dim)}
+.lgbtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
+       border-radius:20px;padding:5px 12px;font-size:11.5px;font-family:inherit;font-weight:500;
+       color:var(--ink);cursor:pointer;transition:.14s}
+.lgbtn:hover{border-color:var(--ac-b)}
+.lgbtn.off{opacity:.42;background:var(--line2);color:var(--dim)}
 .lg{width:8px;height:auto;border-radius:3px;display:inline-block}
-.lg.ok{background:var(--ok)}.lg.bad{background:var(--bad)}.lg.sk{background:var(--dim)}
+.lg.ok{background:var(--ok)}.lg.bad{background:var(--bad)}.lg.sk{background:var(--warn)}
 
 /* ============================================================
    CLUSTER CARDS
@@ -351,12 +358,20 @@ th:nth-child(4),td:nth-child(4){width:9%}
 th:nth-child(5),td:nth-child(5){width:31%}
 th:nth-child(6),td:nth-child(6){width:24%}
 tr.f td{background:var(--bad-l)}
-tr.sk td{color:var(--dim);opacity:.75}
+tr.sk td{background:var(--warn-l)}
 tr.c td{opacity:.4;text-decoration:line-through}
+tr.fhide{display:none}
+tr.rc td{background:var(--bad-l)!important;font-weight:600;border-left:3px solid var(--bad)}
+.rcbadge{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.03em;
+  padding:2px 8px;border-radius:20px;margin-right:7px;white-space:nowrap;vertical-align:middle;
+  text-decoration:none}
+.rcbadge.root{background:var(--bad);color:#fff}
+.rcbadge.linked{background:var(--line2);color:var(--dim);font-weight:600}
+.lbsub{font-weight:500;color:var(--dim);text-transform:none;letter-spacing:0;font-size:11px}
 .sx{font-weight:600;font-size:10.5px;letter-spacing:.03em;padding:3px 8px;border-radius:20px}
 .sx.FAIL,.sx.TERMINATE{background:var(--bad-l);color:var(--bad)}
 .sx.PASS{background:var(--ok-l);color:var(--ok)}
-.sx.SKIPPED{background:var(--line2);color:var(--dim)}
+.sx.SKIPPED{background:var(--warn-l);color:var(--warn)}
 .sx.UNKNOWN{background:var(--line2);color:var(--dim)}
 tr.grp td{background:var(--line2);border-top:1px solid var(--line);cursor:pointer;font-weight:600;
           color:var(--ink);position:sticky;top:35px;z-index:2}
@@ -406,3 +421,38 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 .folderart,.folderart *{stroke-width:inherit}
 .folderart path[fill^="url"],.folderart rect,.folderart circle{stroke:none}
 .brand img{filter:none}
+
+/* ============================================================
+   ERROR LOGS SECTION
+   ============================================================ */
+.errrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:16px 18px;
+        margin-bottom:10px;box-shadow:var(--sh)}
+.errtop{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.errtop b{font-size:13.5px;font-weight:650}
+.doccov{margin-left:auto;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.doccov.yes{background:var(--ok-l);color:var(--ok)}
+.doccov.no{background:var(--line2);color:var(--dim)}
+.errmsg{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:12.5px;color:var(--bad);
+        background:var(--bad-l);border-radius:9px;padding:8px 11px;margin-bottom:9px;word-break:break-word}
+.errdesc{font-size:13px;color:var(--mid);margin-bottom:11px;line-height:1.6}
+
+/* ============================================================
+   DOC-GROUNDED EXPLANATION MODAL
+   ============================================================ */
+.docmodal{position:fixed;inset:0;background:rgba(10,10,20,.55);z-index:300;display:flex;
+          align-items:center;justify-content:center;padding:20px}
+.docmodal.hide{display:none}
+.docmodalbox{background:var(--card);border-radius:var(--r-l);max-width:520px;width:100%;
+             max-height:80vh;overflow:auto;padding:22px 24px;box-shadow:var(--sh-l)}
+.docmodalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.docmodalhead h4{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:650}
+.docmodalhead h4 svg{width:17px;height:17px;fill:none;stroke:var(--ac);stroke-width:1.8}
+.docmodalerr{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:12px;background:var(--line2);
+             border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:12px;
+             color:var(--bad);word-break:break-word}
+.docmodalbody{font-size:14px;line-height:1.75;color:var(--mid);margin-bottom:18px;white-space:pre-wrap}
+.docmodalbadge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;
+                padding:3px 10px;border-radius:20px;margin-bottom:12px}
+.docmodalbadge.web{background:var(--info-l);color:var(--info)}
+.docmodalbadge.generic{background:var(--vio-l);color:var(--vio)}
+.docmodalbadge.live{background:var(--line2);color:var(--dim)}

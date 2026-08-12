@@ -1,0 +1,1429 @@
+[
+  {
+    "id": "G1",
+    "category": "GENERIC",
+    "keywords": [
+      "dangling"
+    ],
+    "error": "Dangling",
+    "description": "This error occurs when you have used Get Param or loops but have not added the End Loop statement.",
+    "solution": "Add an End Loop after the Get Param or Start Loop process ends, once all interactions are completed."
+  },
+  {
+    "id": "G2",
+    "category": "GENERIC",
+    "keywords": [
+      "data parameterization failed"
+    ],
+    "error": "Data parameterization failed: Wrong datatable name/ file name/ Sheet name given",
+    "description": "This error occurs when wrong datatable name or file name or sheet name is given.",
+    "solution": "Provide the correct datatable name or file name or sheet name."
+  },
+  {
+    "id": "G3",
+    "category": "GENERIC",
+    "keywords": [
+      "file path not set"
+    ],
+    "error": "File path not set",
+    "description": "This error occurs when the path of file is not provided for the Set Path for File action.",
+    "solution": "Provide the path of file."
+  },
+  {
+    "id": "G4",
+    "category": "GENERIC",
+    "keywords": [
+      "expression must be enclosed"
+    ],
+    "error": "if: Expression must be enclosed within \"(\" and \")\"",
+    "description": "This error occurs when the input value didn't follow the correct syntax format and does not provide parentheses () for the if condition.",
+    "solution": "Ensure that the condition is always enclosed within parentheses and the correct syntax should be provided."
+  },
+  {
+    "id": "G5",
+    "category": "GENERIC",
+    "keywords": [
+      "previous step verify exists is missing"
+    ],
+    "error": "ERR_CUSTOM_VERIFYEXISTS: Previous step verify exists is missing",
+    "description": "This error occurs when VerifyExists is not added as a previous test step for using @Custom Element.",
+    "solution": "Ensure that the VerifyExists is added as a previous test step, while using @Custom element."
+  },
+  {
+    "id": "G6",
+    "category": "GENERIC",
+    "keywords": [
+      "check with variable input value"
+    ],
+    "error": "Invalid Input : Check with Variable Input Value or Value Input 1",
+    "description": "This error occurs when Create Dynamic Variable name is not enclosed within curly braces {}.",
+    "solution": "Ensure that the Create Dynamic Variable name is enclosed within curly braces {}."
+  },
+  {
+    "id": "G7",
+    "category": "GENERIC",
+    "keywords": [
+      "error getting line number in"
+    ],
+    "error": "Error getting line number in .xlsx",
+    "description": "This error occurs when Verify Content is executed against an Excel file and the specified worksheet name does not exist.",
+    "solution": "Verify the worksheet name in the Excel file and provide the exact sheet name in the input value."
+  },
+  {
+    "id": "G8",
+    "category": "GENERIC",
+    "keywords": [
+      "the system cannot find the file specified"
+    ],
+    "error": "[WinError 2] The system cannot find the file specified",
+    "description": "This error occurs when the Execute File action is configured with a file name or file path that does not exist on the execution machine.",
+    "solution": "Verify that the file exists in the specified location before execution."
+  },
+  {
+    "id": "G9",
+    "category": "GENERIC",
+    "keywords": [
+      "only numbers are allowed"
+    ],
+    "error": "Invalid Input: Only numbers are allowed",
+    "description": "This error occurs when a non-numeric value is provided in the Input Value column of the Wait action.",
+    "solution": "Provide only a numeric value."
+  },
+  {
+    "id": "G10",
+    "category": "GENERIC",
+    "keywords": [
+      "wrong filters given"
+    ],
+    "error": "Wrong filters given, please check and provide correct one",
+    "description": "This error occurs when an invalid row range format is specified in the Get Param action.",
+    "solution": "The row range should follow the supported format <start row - end row>."
+  },
+  {
+    "id": "G11",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid input for evaluate action"
+    ],
+    "error": "Invalid Input for Evaluate Action",
+    "description": "An Evaluate expression attempted division by zero.",
+    "solution": "Validate the denominator before performing division."
+  },
+  {
+    "id": "G12",
+    "category": "GENERIC",
+    "keywords": [
+      "custom keyword exception"
+    ],
+    "error": "Keyword Not valid (Custom Action) Custom Keyword Exception",
+    "description": "A Custom Action contains a script error (JavaScript or Python) or a missing parameter.",
+    "solution": "Open the Custom Action and review the code. Fix syntax errors and confirm all inputs are passed. Save and re-run."
+  },
+  {
+    "id": "G13",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid input for get file content"
+    ],
+    "error": "Invalid Input for Get File Content",
+    "description": "This error occurs when the input value for the Get File Content action on a PDF file does not follow the correct syntax - for example, a missing or invalid file path, page number, start/end string, or content type.",
+    "solution": "Provide the input in the correct format: <file path>;<page number>;<start string>;<end string>;<text/image/all>. Ensure the file path is valid and accessible, the page number is numeric, the start and end strings exist in the document, and the content type is text, image, or all."
+  },
+  {
+    "id": "G14",
+    "category": "GENERIC",
+    "keywords": [
+      "row or column value exceeds the limit"
+    ],
+    "error": "Row or Column value exceeds the limit specified",
+    "description": "This error occurs when Avo Assure attempts to position the cursor at a row or column that exceeds the maximum supported limit for the target application.",
+    "solution": "Verify that the row and column values are within the supported range of the application before executing."
+  },
+  {
+    "id": "G15",
+    "category": "GENERIC",
+    "keywords": [
+      "inputs do not match"
+    ],
+    "error": "Inputs do not match",
+    "description": "This error occurs when Avo Assure compares two input values and finds that they are different.",
+    "solution": "Verify both the expected and actual input values and ensure they match before performing the verification."
+  },
+  {
+    "id": "G16",
+    "category": "GENERIC",
+    "keywords": [
+      "please provide valid date"
+    ],
+    "error": "Please provide valid date",
+    "description": "This error occurs when an action receives a date that is invalid or not in the expected format.",
+    "solution": "Provide a valid date in the required format supported by the action and verify that the value represents a valid calendar date."
+  },
+  {
+    "id": "G17",
+    "category": "GENERIC",
+    "keywords": [
+      "no content found in the specified location"
+    ],
+    "error": "Invalid Input: No content found in the specified location",
+    "description": "This error occurs when Avo Assure attempts to retrieve content from the specified location, but no data is available.",
+    "solution": "Verify that the specified location contains the required content and ensure the input path or source is correct."
+  },
+  {
+    "id": "G18",
+    "category": "GENERIC",
+    "keywords": [
+      "do not support 8-bit or 32-bit"
+    ],
+    "error": "Image operations do not support 8-bit or 32-bit depth images",
+    "description": "This error occurs when an image operation is performed on an image with an unsupported color depth.",
+    "solution": "Use an image with a supported bit depth or convert the image to a compatible format before executing the action."
+  },
+  {
+    "id": "G19",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid input, hence evaluate method failed"
+    ],
+    "error": "Invalid input, hence Evaluate method failed",
+    "description": "This error occurs when the Evaluate action receives invalid or incomplete input.",
+    "solution": "Verify that the expression is valid, complete, and follows the required syntax before executing the Evaluate action."
+  },
+  {
+    "id": "G20",
+    "category": "GENERIC",
+    "keywords": [
+      "exceeds seventeen digits"
+    ],
+    "error": "Input/Output value exceeds seventeen digits",
+    "description": "This error occurs when the input or calculated output exceeds the maximum supported precision of 17 digits.",
+    "solution": "Reduce the input size or precision so that the value remains within the supported 17-digit limit."
+  },
+  {
+    "id": "G21",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid xml format"
+    ],
+    "error": "Invalid XML format",
+    "description": "This error occurs when an XML input or file contains invalid syntax or an incorrect structure.",
+    "solution": "Validate the XML structure, correct any syntax errors, and ensure the XML is well-formed before retrying the operation."
+  },
+  {
+    "id": "G22",
+    "category": "GENERIC",
+    "keywords": [
+      "variable does not exist"
+    ],
+    "error": "Variable does not exist",
+    "description": "This error occurs when an action attempts to access a dynamic variable that has not been created or initialized.",
+    "solution": "Verify that the variable is created before use and ensure the variable name is spelled correctly."
+  },
+  {
+    "id": "G23",
+    "category": "GENERIC",
+    "keywords": [
+      "variable already exists"
+    ],
+    "error": "Variable already exists",
+    "description": "This error occurs when an attempt is made to create a dynamic variable with a name that already exists.",
+    "solution": "Use a unique variable name or update the existing variable instead of creating a duplicate."
+  },
+  {
+    "id": "G24",
+    "category": "GENERIC",
+    "keywords": [
+      "xml file doesn't contain tag names"
+    ],
+    "error": "XML file doesn't contain tag names",
+    "description": "This error occurs when Avo Assure attempts to read an XML file that does not contain valid XML tags.",
+    "solution": "Verify that the XML file contains valid tag names and follows the expected XML structure before executing the action."
+  },
+  {
+    "id": "G25",
+    "category": "GENERIC",
+    "keywords": [
+      "excel sheet should contain unique column names"
+    ],
+    "error": "Excel sheet should contain unique column names",
+    "description": "This error occurs when an Excel sheet contains duplicate column names.",
+    "solution": "Rename duplicate column headers so that every column has a unique name before using the Excel sheet."
+  },
+  {
+    "id": "G26",
+    "category": "GENERIC",
+    "keywords": [
+      "excel sheet doesn't contain column names"
+    ],
+    "error": "Excel sheet doesn't contain column names",
+    "description": "This error occurs when Avo Assure attempts to retrieve data from an Excel sheet that does not contain column headers.",
+    "solution": "Ensure that the first row of the Excel sheet contains valid column names before executing the action."
+  },
+  {
+    "id": "G27",
+    "category": "GENERIC",
+    "keywords": [
+      "file doesn't exist"
+    ],
+    "error": "File doesn't exist",
+    "description": "This error occurs when Avo Assure attempts to access a file that cannot be found at the specified location.",
+    "solution": "Verify that the file path is correct, ensure the file exists at the specified location, and confirm that it has not been moved or deleted."
+  },
+  {
+    "id": "G28",
+    "category": "GENERIC",
+    "keywords": [
+      "jumpby for negative step number"
+    ],
+    "error": "JumpBy for negative step number is not allowed",
+    "description": "This error occurs when the JumpBy action is given a step value that exceeds the available range of the target element/collection.",
+    "solution": "Provide a valid JumpBy step value that stays within the available range. Verify the total count/range of the target before setting the JumpBy value."
+  },
+  {
+    "id": "G29",
+    "category": "GENERIC",
+    "keywords": [
+      "value does not exist"
+    ],
+    "error": "Value Does Not Exist",
+    "description": "The Select Value By Text action fails when the input text does not exactly match any of the available options in the dropdown or list control.",
+    "solution": "Verify that the input value exactly matches the text displayed in the dropdown or list, including spaces, special characters, and case sensitivity where applicable."
+  },
+  {
+    "id": "G30",
+    "category": "GENERIC",
+    "keywords": [
+      "not clickable, use uploadfile"
+    ],
+    "error": "File type input Element is not Clickable, use UploadFile keyword instead",
+    "description": "This error occurs when a Click action is executed on a file upload control.",
+    "solution": "Use the UploadFile action instead of the Click action to upload files."
+  },
+  {
+    "id": "G31",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid key/missing key/block index"
+    ],
+    "error": "Invalid Key/Missing Key/Block Index in JSON Input",
+    "description": "This error occurs when the Get Key Value action uses a key, block index, or JSON path that does not exist in the JSON response.",
+    "solution": "Verify the JSON structure and ensure that the correct key name, block index, and hierarchy are specified. Update the input to match the actual JSON response, and then run the action again."
+  },
+  {
+    "id": "G32",
+    "category": "GENERIC",
+    "keywords": [
+      "get current date action uses"
+    ],
+    "error": "Invalid Input : YYYY/mm/dd",
+    "description": "This error occurs when the Get Current Date action uses an unsupported date format string.",
+    "solution": "Provide a valid date format in the Input Value field. Supported Date Formats: dd/MMM/yyyy, MMM/dd/yyyy, dd/MM/yyyy, MM/dd/yyyy."
+  },
+  {
+    "id": "G33",
+    "category": "GENERIC",
+    "keywords": [
+      "modify variable value action attempts"
+    ],
+    "error": "Variable does not exist - Modify Variable Value action",
+    "description": "This error occurs when the Modify Variable Value action attempts to update a variable that does not exist.",
+    "solution": "Add a Create Dynamic Variable step before the Modify Variable Value step. Ensure that the variable name inside the curly braces ({}) matches exactly."
+  },
+  {
+    "id": "G34",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid for count"
+    ],
+    "error": "Invalid For Count",
+    "description": "This error occurs when the For Count value in a For Loop action is not a valid positive integer.",
+    "solution": "Verify that the For Count field contains a valid positive whole number, such as 1, 5, or 10."
+  },
+  {
+    "id": "G35",
+    "category": "GENERIC",
+    "keywords": [
+      "input is empty, please provide proper input"
+    ],
+    "error": "Input is Empty, please provide proper input",
+    "description": "This error occurs when the Get Cell Value action runs on a table or grid element, but the Input Value column is blank.",
+    "solution": "Use the correct format: <Row>;<Column>;<header/body>(optional);<left/right>(optional);<row_attr>(optional);<col_attr>(optional). Provide valid row and column values, such as 2;4;body."
+  },
+  {
+    "id": "G36",
+    "category": "GENERIC",
+    "keywords": [
+      "no matching row/column found"
+    ],
+    "error": "No matching row/column found for the given conditions",
+    "description": "This error occurs when the Verify Cell Value action runs on a table or grid, but Avo Assure cannot find the specified row or column.",
+    "solution": "Verify that the row and column values in the Input Value field correspond to an existing cell in the target table."
+  },
+  {
+    "id": "G37",
+    "category": "GENERIC",
+    "keywords": [
+      "element not found"
+    ],
+    "error": "Element not found",
+    "description": "This error occurs when the captured element cannot be found on the application screen during execution, or when the element's properties have changed.",
+    "solution": "Verify that the target element is present on the application screen during execution. If the element has changed or cannot be identified, update its object properties in the Element Repository and recapture the element if necessary."
+  },
+  {
+    "id": "G38",
+    "category": "GENERIC",
+    "keywords": [
+      "if condition is invalid"
+    ],
+    "error": "If condition is invalid",
+    "description": "This error occurs when the input value provided to an action does not conform to the required syntax or expected format.",
+    "solution": "Verify the input syntax and ensure that the values provided match the format expected by the action."
+  },
+  {
+    "id": "G39",
+    "category": "GENERIC",
+    "keywords": [
+      "permission denied"
+    ],
+    "error": "Permission denied",
+    "description": "This error occurs when Avo Assure is unable to access the specified Excel file because it does not have the required permissions, or the file is currently open or locked.",
+    "solution": "Ensure that the Excel file is closed, accessible, and not locked by another application or user. Verify read and write permissions."
+  },
+  {
+    "id": "G40",
+    "category": "GENERIC",
+    "keywords": [
+      "row number or column name does not exist"
+    ],
+    "error": "Row number or Column name does not exist",
+    "description": "This error occurs when the specified row number or column name cannot be found in the target table or grid.",
+    "solution": "Verify that the specified row number and column name are correct and exist in the target table or grid before executing the action."
+  },
+  {
+    "id": "G41",
+    "category": "GENERIC",
+    "keywords": [
+      "cell value and expected value do not match"
+    ],
+    "error": "The Cell value and Expected value do not Match",
+    "description": "This error occurs when Avo Assure compares the value of a table or grid cell with the expected value and detects a mismatch.",
+    "solution": "Verify that the expected value is correct and ensure that the application displays the expected value in the specified table or grid cell before performing the verification."
+  },
+  {
+    "id": "G42",
+    "category": "GENERIC",
+    "keywords": [
+      "values does not match"
+    ],
+    "error": "Values does not match",
+    "description": "This error occurs when Avo Assure compares the expected value with the actual value obtained during execution and finds that they do not match.",
+    "solution": "Verify both the expected and actual values, and ensure that the application contains the correct data before executing the verification."
+  },
+  {
+    "id": "G43",
+    "category": "GENERIC",
+    "keywords": [
+      "jump to test case name not present"
+    ],
+    "error": "Execution Terminated: Jump to test case name not present",
+    "description": "This error occurs when the Jump To Test Case action references a test case that does not exist or cannot be found.",
+    "solution": "Verify that the referenced test case exists and ensure that the test case name is entered correctly before executing the Jump To Test Case action."
+  },
+  {
+    "id": "G44",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid file"
+    ],
+    "error": "Invalid file",
+    "description": "This error occurs when the specified file is invalid, corrupted, or in a format that is not supported by the requested action.",
+    "solution": "Verify that the file exists, is not corrupted, and is in a supported format before executing the action."
+  },
+  {
+    "id": "G45",
+    "category": "GENERIC",
+    "keywords": [
+      "is not an excel file"
+    ],
+    "error": "The specified file is not an Excel file",
+    "description": "This error occurs when an Excel action is executed on a file that is not in a supported Excel format.",
+    "solution": "Ensure that the input file is a valid and supported Excel file (such as .csv or .xlsx) before executing the action."
+  },
+  {
+    "id": "G46",
+    "category": "GENERIC",
+    "keywords": [
+      "jumpby step doesn't exist"
+    ],
+    "error": "Invalid input, JumpBy step doesn't exist",
+    "description": "This error occurs when the JumpBy action specifies an invalid step number.",
+    "solution": "Verify that the specified step number exists in the test case, and provide a valid JumpBy value before executing the action."
+  },
+  {
+    "id": "G47",
+    "category": "GENERIC",
+    "keywords": [
+      "error writing to file"
+    ],
+    "error": "Error writing to file",
+    "description": "This error occurs when Avo Assure attempts to write data to a file but is unable to complete the operation.",
+    "solution": "Verify that the file is not open or locked by another application, ensure that the file path is valid, and confirm that the user has the required write permissions."
+  },
+  {
+    "id": "G48",
+    "category": "GENERIC",
+    "keywords": [
+      "invalid sheet name"
+    ],
+    "error": "Input Error: Invalid Sheet name",
+    "description": "This error occurs when an Excel action is executed using a sheet name that does not exist or is specified incorrectly.",
+    "solution": "Verify that the specified sheet name exists in the Excel workbook. Ensure that the sheet name is spelled correctly, including its case."
+  },
+  {
+    "id": "W1",
+    "category": "WEB",
+    "keywords": [
+      "navigation failed"
+    ],
+    "error": "Navigation failed, wrong URL format",
+    "description": "This error occurs when an invalid URL is provided in the Input Value column of the Navigate to URL action.",
+    "solution": "Provide valid web address to perform Navigate to URL action."
+  },
+  {
+    "id": "W2",
+    "category": "WEB",
+    "keywords": [
+      "tooltip text not available"
+    ],
+    "error": "Tooltip text not available",
+    "description": "This error occurs when Avo Assure attempts to retrieve the tooltip text of an element, but no tooltip is available or displayed for that element.",
+    "solution": "Verify that the element contains a tooltip and ensure the pointer is positioned correctly to display it before retrieving the value."
+  },
+  {
+    "id": "W3",
+    "category": "WEB",
+    "keywords": [
+      "unexpected alert"
+    ],
+    "error": "Error occurred due to unexpected alert",
+    "description": "This error occurs when an unexpected alert or pop-up appears during execution, preventing Avo Assure from interacting with the application.",
+    "solution": "Handle or dismiss the unexpected alert before continuing execution or add appropriate alert-handling steps in the test case."
+  },
+  {
+    "id": "W4",
+    "category": "WEB",
+    "keywords": [
+      "could not retrieve the current url"
+    ],
+    "error": "Could not retrieve the current URL. Browser session may be invalid",
+    "description": "This error occurs when the Get Current URL action runs, but Avo Assure cannot communicate with the browser session to retrieve the current page URL.",
+    "solution": "Verify that the browser window launched by Avo Assure is open and has not been closed or crashed during execution."
+  },
+  {
+    "id": "W5",
+    "category": "WEB",
+    "keywords": [
+      "unable to open a new browser tab"
+    ],
+    "error": "Unable to open a new browser tab. Possible issue with browser session",
+    "description": "This error occurs when the Open New Tab action runs, but Avo Assure cannot open a new browser tab in the current session.",
+    "solution": "Verify the browser session is active, close unnecessary tabs/windows to free resources, and ensure the WebDriver or browser extension is running correctly. Restart the browser session if the issue persists."
+  },
+  {
+    "id": "W6",
+    "category": "WEB",
+    "keywords": [
+      "page refresh failed"
+    ],
+    "error": "Page refresh failed. The current browser context may be unresponsive",
+    "description": "This error occurs when the Refresh Browser action runs, but Avo Assure cannot reload the current page.",
+    "solution": "Verify that the browser window or tab controlled by Avo Assure is open, active, and responsive. If frozen, close stale browser instances using Kill Stale Process, relaunch, and retry."
+  },
+  {
+    "id": "W7",
+    "category": "WEB",
+    "keywords": [
+      "date picker control state"
+    ],
+    "error": "Date picker control state does not allow to perform the operation",
+    "description": "This error occurs when the Set Date action is executed, but Avo Assure is unable to interact with the target date picker control.",
+    "solution": "Verify that the date picker control is visible, enabled, and interactable before executing the Set Date action. Add an appropriate wait or synchronization step."
+  },
+  {
+    "id": "W8",
+    "category": "WEB",
+    "keywords": [
+      "element not found"
+    ],
+    "error": "Element not found",
+    "description": "This error occurs when the captured element cannot be found on the application screen during execution, or when the element's properties have changed.",
+    "solution": "Verify that the target element is present on the application screen during execution. If the element has changed or cannot be identified, update its object properties in the Element Repository and recapture the element if necessary."
+  },
+  {
+    "id": "W9",
+    "category": "WEB",
+    "keywords": [
+      "action click not recognized"
+    ],
+    "error": "Action click not recognized",
+    "description": "This error occurs when the click action type specified in the test step is invalid or not recognized by Avo Assure.",
+    "solution": "Review the test step configuration and ensure a valid, supported click action type is selected (for example, Simulate Press Action)."
+  },
+  {
+    "id": "W10",
+    "category": "WEB",
+    "keywords": [
+      "no such window"
+    ],
+    "error": "Message: no such window",
+    "description": "This error occurs when Avo Assure attempts to interact with a browser window or tab that has already been closed, is no longer active, or whose handle is no longer valid.",
+    "solution": "Ensure the application window or browser tab is not closed prematurely by a previous test step. Add a step to switch to the correct window before executing the action."
+  },
+  {
+    "id": "W11",
+    "category": "WEB",
+    "keywords": [
+      "checkbox already"
+    ],
+    "error": "Checkbox already Selected/Unselected",
+    "description": "This error occurs when the Select Checkbox or Unselect Checkbox action is executed on a checkbox that is already in the expected state.",
+    "solution": "Verify whether the checkbox is expected to be pre-selected before executing the action. Remove the redundant action if no state change is required."
+  },
+  {
+    "id": "W12",
+    "category": "WEB",
+    "keywords": [
+      "cannot hold multiple files"
+    ],
+    "error": "Invalid input: the element cannot hold multiple files",
+    "description": "This error occurs when Avo Assure attempts to upload multiple files to a file upload control that supports only a single file.",
+    "solution": "Verify whether the file upload control supports multiple file selection. If not, provide only a single file as input."
+  },
+  {
+    "id": "W13",
+    "category": "WEB",
+    "keywords": [
+      "cell value and expected value do not match"
+    ],
+    "error": "The Cell value and Expected value do not Match (table/grid)",
+    "description": "This error occurs when Avo Assure compares the value of a table or grid cell with the expected value and detects a mismatch.",
+    "solution": "Verify that the expected value is correct and ensure that the application displays the expected value in the specified table or grid cell before performing the verification."
+  },
+  {
+    "id": "W14",
+    "category": "WEB",
+    "keywords": [
+      "values does not match"
+    ],
+    "error": "Values does not match",
+    "description": "This error occurs when Avo Assure compares the expected value with the actual value obtained during execution and finds that they do not match.",
+    "solution": "Verify both the expected and actual values, and ensure that the application contains the correct data before executing the verification."
+  },
+  {
+    "id": "W15",
+    "category": "WEB",
+    "keywords": [
+      "delay timeout exceeded"
+    ],
+    "error": "Delay Timeout Exceeded",
+    "description": "This error occurs when the Wait For Element Visible action waits for the specified element to become visible, but it does not appear within the configured timeout period.",
+    "solution": "Verify that the element is expected to appear, increase the timeout if the application loads slowly, and ensure the locator still matches the current application."
+  },
+  {
+    "id": "W16",
+    "category": "WEB",
+    "keywords": [
+      "element is not displayed"
+    ],
+    "error": "Element is not displayed",
+    "description": "This error occurs when Avo Assure executes the Get Element Text action, but the target element is not visible on the page even after waiting for the configured timeout.",
+    "solution": "Verify that the element is displayed before executing the action, scroll the element into view if necessary, and increase the element_load_timeout for slow-loading pages."
+  },
+  {
+    "id": "W17",
+    "category": "WEB",
+    "keywords": [
+      "input text",
+      "mismatch"
+    ],
+    "error": "Input Text mismatched with input",
+    "description": "This error occurs when the Verify Element Text action compares the expected input value with the actual text of the element and detects a mismatch.",
+    "solution": "Verify that the expected text exactly matches the actual element text, including spaces, special characters, line breaks, and letter case."
+  },
+  {
+    "id": "W18",
+    "category": "WEB",
+    "keywords": [
+      "verify element text",
+      "invalid"
+    ],
+    "error": "Invalid Input (Verify Element Text)",
+    "description": "This error occurs when the Verify Element Text action receives an invalid, empty, or unsupported input value.",
+    "solution": "Provide a valid expected text value and ensure the input is not empty or incorrectly formatted before executing the action."
+  },
+  {
+    "id": "W19",
+    "category": "WEB",
+    "keywords": [
+      "disabled object error"
+    ],
+    "error": "Disabled object error",
+    "description": "This error occurs when Avo Assure attempts to execute the Click Element action on an object that is currently disabled.",
+    "solution": "Ensure the object is enabled before executing the action. Complete any prerequisite steps required to enable the object or wait until it becomes interactable."
+  },
+  {
+    "id": "W20",
+    "category": "WEB",
+    "keywords": [
+      "element is disabled"
+    ],
+    "error": "Element is disabled (Drag and Drop file)",
+    "description": "This error occurs when Avo Assure attempts to perform a Drag, Drop, or Drop File action on a disabled target element.",
+    "solution": "Verify that both the source and target elements are enabled before executing the action."
+  },
+  {
+    "id": "W21",
+    "category": "WEB",
+    "keywords": [
+      "source or target element may not be valid"
+    ],
+    "error": "Source or target element may not be valid",
+    "description": "This error occurs when Avo Assure cannot identify or access the source or target element required for the Drag action.",
+    "solution": "Verify that both the source and target elements are correctly captured, exist in the current application state, and are visible before executing the action."
+  },
+  {
+    "id": "W22",
+    "category": "WEB",
+    "keywords": [
+      "no tool tip text found"
+    ],
+    "error": "No tool tip text found",
+    "description": "This error occurs when Avo Assure executes the Get Tooltip Text action, but no tooltip is displayed for the target element.",
+    "solution": "Verify that the element displays a tooltip on hover, ensure the mouse pointer remains over the element until the tooltip appears."
+  },
+  {
+    "id": "W23",
+    "category": "WEB",
+    "keywords": [
+      "no valid locator found"
+    ],
+    "error": "No valid locator found in objectname (Wait Element to be visible)",
+    "description": "This error occurs when the Wait For Element Visible action cannot identify the target element because no valid locator is available in the Element Repository.",
+    "solution": "Verify that the element has at least one valid locator property, update or recapture the object if necessary."
+  },
+  {
+    "id": "W24",
+    "category": "WEB",
+    "keywords": [
+      "no popup present"
+    ],
+    "error": "No popup present",
+    "description": "This error occurs when Avo Assure attempts to perform the Accept Popup or Dismiss Popup action, but no browser popup or alert is currently displayed.",
+    "solution": "Verify that the application triggers a popup before executing the action. Add appropriate synchronization before accepting or dismissing it."
+  },
+  {
+    "id": "W25",
+    "category": "WEB",
+    "keywords": [
+      "unable to retrieve popup text"
+    ],
+    "error": "Unable to retrieve popup text",
+    "description": "This error occurs when Avo Assure attempts to retrieve or verify the text of a browser popup, but the popup is unavailable, already closed, or cannot be accessed.",
+    "solution": "Ensure the popup is displayed and remains open before executing the action, then retry after adding appropriate synchronization."
+  },
+  {
+    "id": "W26",
+    "category": "WEB",
+    "keywords": [
+      "tool tip text",
+      "mismatch"
+    ],
+    "error": "Tool tip Text mismatched with tool tip",
+    "description": "This error occurs when the Verify Tooltip Text action compares the expected tooltip text with the actual tooltip text and detects a mismatch.",
+    "solution": "Verify that the expected tooltip text exactly matches the actual tooltip text, including spaces, special characters, and letter case."
+  },
+  {
+    "id": "W27",
+    "category": "WEB",
+    "keywords": [
+      "failed to launch the browser"
+    ],
+    "error": "Failed to launch the browser",
+    "description": "This error occurs when the Open Browser action cannot start the selected browser because the browser or its driver is missing, or the browser and driver versions are mismatched.",
+    "solution": "Verify the browser is installed and the matching driver is present in the Avo Assure Client drivers folder. Update the browser/driver if versions differ and restart the Avo Assure Client."
+  },
+  {
+    "id": "W28",
+    "category": "WEB",
+    "keywords": [
+      "entering credentials"
+    ],
+    "error": "Error occurred when entering credentials",
+    "description": "This error occurs when the Navigate with Authenticate action finds the Windows Security dialog but cannot enter the credentials or confirm the dialog.",
+    "solution": "Ensure the authentication dialog is in the foreground and the machine is not locked. Verify the username and password values and re-run the step."
+  },
+  {
+    "id": "W29",
+    "category": "WEB",
+    "keywords": [
+      "remembered credentials"
+    ],
+    "error": "Remembered Credentials Present",
+    "description": "This error occurs during Navigate with Authenticate when Windows has already saved credentials for the site, so the authentication dialog does not accept new input.",
+    "solution": "Remove the saved credentials for the site from Windows Credential Manager on the execution machine, then re-run the test step."
+  },
+  {
+    "id": "W30",
+    "category": "WEB",
+    "keywords": [
+      "ignoring the certificate"
+    ],
+    "error": "Exception while ignoring the certificate",
+    "description": "This error occurs when the ignore-certificate configuration is enabled but the browser certificate warning page could not be clicked through during Navigate with Authenticate.",
+    "solution": "Verify the ignore certificate configuration value and the certificate warning page, or install a valid certificate for the application under test."
+  },
+  {
+    "id": "W31",
+    "category": "WEB",
+    "keywords": [
+      "credentials and url syntax"
+    ],
+    "error": "Wrong credentials and URL syntax",
+    "description": "This error occurs when the Navigate with Authenticate action fails while processing the URL and credentials, typically because the input does not follow the expected format.",
+    "solution": "Provide the input in the format <URL>;<username>;<password> and ensure all three values are present and correctly separated."
+  },
+  {
+    "id": "W32",
+    "category": "WEB",
+    "keywords": [
+      "no previous page in browser history"
+    ],
+    "error": "No previous page in browser history",
+    "description": "This error occurs when the Navigate Back action is executed but the browser session has no previous page in its history.",
+    "solution": "Ensure at least one navigation step runs before Navigate Back."
+  },
+  {
+    "id": "W33",
+    "category": "WEB",
+    "keywords": [
+      "driver object is null"
+    ],
+    "error": "Driver object is null",
+    "description": "This error occurs when a browser action such as Get Page Title, Verify Page Title, Get Current URL, or Maximize Browser is executed but no active browser session exists.",
+    "solution": "Ensure an Open Browser step runs successfully before this action and that no earlier step closed the browser."
+  },
+  {
+    "id": "W34",
+    "category": "WEB",
+    "keywords": [
+      "failed to retrieve the page title"
+    ],
+    "error": "Failed to retrieve the page title",
+    "description": "This error occurs when the Get Page Title action cannot read the title from the current browser session.",
+    "solution": "Verify the browser session is active and the page has loaded, then re-run the action."
+  },
+  {
+    "id": "W35",
+    "category": "WEB",
+    "keywords": [
+      "expected title does not match"
+    ],
+    "error": "Expected title does not match actual title",
+    "description": "This error occurs when the Verify Page Title action compares the input value with the actual page title and finds a mismatch.",
+    "solution": "Verify the expected title in the Input Value column matches the page title exactly, including spaces and case."
+  },
+  {
+    "id": "W36",
+    "category": "WEB",
+    "keywords": [
+      "actual url does not match"
+    ],
+    "error": "The actual URL does not match with expected",
+    "description": "This error occurs when the Verify Current URL action compares the current browser URL with the expected value and detects a mismatch.",
+    "solution": "Verify the expected URL, ensure the application has finished navigating or redirecting, and update the input to match the final URL."
+  },
+  {
+    "id": "W37",
+    "category": "WEB",
+    "keywords": [
+      "browser may already be closed"
+    ],
+    "error": "Browser may already be closed or inaccessible",
+    "description": "This error occurs when the Close Browser action fails because the browser window was already closed manually or the session is no longer accessible.",
+    "solution": "Ensure the browser session is still active when Close Browser runs and remove duplicate close steps from the test case."
+  },
+  {
+    "id": "W38",
+    "category": "WEB",
+    "keywords": [
+      "no sub windows"
+    ],
+    "error": "No sub windows to close",
+    "description": "This error occurs when the Close Sub Windows action is executed but only the main browser window is open.",
+    "solution": "Ensure the test flow actually opens sub windows/tabs before this step or remove the redundant action."
+  },
+  {
+    "id": "W39",
+    "category": "WEB",
+    "keywords": [
+      "no sub-windows found"
+    ],
+    "error": "No sub-windows found or access denied",
+    "description": "This error occurs when the Close Sub Windows action is executed but only the main browser window is open.",
+    "solution": "Ensure the test flow actually opens sub windows/tabs before this step or remove the redundant action."
+  },
+  {
+    "id": "W40",
+    "category": "WEB",
+    "keywords": [
+      "no cookies found"
+    ],
+    "error": "No Cookies found",
+    "description": "This error occurs when the Clear Cache action runs but no cookies exist in the current browser session.",
+    "solution": "Verify the application has been accessed in the session so cookies exist, or remove the step if clearing is not required."
+  },
+  {
+    "id": "W41",
+    "category": "WEB",
+    "keywords": [
+      "cache clearing"
+    ],
+    "error": "Failed to Cache clearing",
+    "description": "This error occurs when an unexpected exception is raised while clearing the browser cache or cookies.",
+    "solution": "Verify the browser session is active and responsive, then retry. Check the execution log for the underlying exception."
+  },
+  {
+    "id": "W42",
+    "category": "WEB",
+    "keywords": [
+      "failed to retrieve browser name"
+    ],
+    "error": "Failed to retrieve browser name",
+    "description": "This error occurs when the Get Browser Name action is executed without an active browser session or an exception is raised while reading the browser name.",
+    "solution": "Ensure a browser is opened successfully before executing Get Browser Name."
+  },
+  {
+    "id": "W43",
+    "category": "WEB",
+    "keywords": [
+      "browser not available"
+    ],
+    "error": "Browser not available",
+    "description": "This error occurs when the Get Browser Name action is executed without an active browser session.",
+    "solution": "Ensure a browser is opened successfully before executing Get Browser Name."
+  },
+  {
+    "id": "W44",
+    "category": "WEB",
+    "keywords": [
+      "zoom level setting failed"
+    ],
+    "error": "Zoom level setting failed. Wrong data is given",
+    "description": "This error occurs when the Set Zoom Level action receives a non-numeric zoom value or applying the zoom fails in the browser.",
+    "solution": "Provide a valid numeric zoom level in the Input Value column (for example 100 for 100%)."
+  },
+  {
+    "id": "W45",
+    "category": "WEB",
+    "keywords": [
+      "current window handle not found"
+    ],
+    "error": "Current window handle not found",
+    "description": "This error occurs when the Switch To Window action cannot find a window matching the given number or title, or the active window was already closed.",
+    "solution": "Verify the target window/tab is open at that point in the execution and that the window number or title is correct."
+  },
+  {
+    "id": "W46",
+    "category": "WEB",
+    "keywords": [
+      "no handles found"
+    ],
+    "error": "No handles found",
+    "description": "This error occurs when the Switch To Window action finds no window handles exist in the session.",
+    "solution": "Verify the target window/tab is open at that point in the execution and that the window number or title is correct."
+  },
+  {
+    "id": "W47",
+    "category": "WEB",
+    "keywords": [
+      "unable to retrieve browser pid"
+    ],
+    "error": "Unable to retrieve browser PID",
+    "description": "This error occurs when the browser process ID cannot be retrieved to bring the browser window to the foreground.",
+    "solution": "Verify the browser session is active and was launched by Avo Assure. Restart the browser session if the process is no longer valid."
+  },
+  {
+    "id": "W48",
+    "category": "WEB",
+    "keywords": [
+      "browser unavailable"
+    ],
+    "error": "Browser unavailable",
+    "description": "This error occurs when the browser is unavailable while attempting to retrieve the browser process ID.",
+    "solution": "Verify the browser session is active and was launched by Avo Assure. Restart the browser session if the process is no longer valid."
+  },
+  {
+    "id": "W49",
+    "category": "WEB",
+    "keywords": [
+      "error with file operation"
+    ],
+    "error": "Error with file operation",
+    "description": "This error occurs for Save File when the target file or folder cannot be accessed due to an IO or permission error, and for Upload File when the specified file does not exist at the given path.",
+    "solution": "Verify the file path and name are correct (Upload File format: <path>;<index>, multiple files separated by commas), the file/folder exists, and the user has read/write permission."
+  },
+  {
+    "id": "W50",
+    "category": "WEB",
+    "keywords": [
+      "error while saving file"
+    ],
+    "error": "Error while Saving file",
+    "description": "This error occurs when an unexpected exception is raised while operating the Windows save dialog during the Save File action.",
+    "solution": "Verify the save dialog opens in the foreground, the path is valid, and the machine is not locked, then retry."
+  },
+  {
+    "id": "W51",
+    "category": "WEB",
+    "keywords": [
+      "invalid number of coordinates"
+    ],
+    "error": "Invalid number of coordinates given",
+    "description": "This error occurs when the Click action (coordinate mode) or the Cell Click action is executed with coordinate input that does not contain exactly two comma-separated values.",
+    "solution": "Provide the coordinates as <x>,<y> (for Click, percentages of the element, e.g. 50,50) with exactly two numeric values."
+  },
+  {
+    "id": "W52",
+    "category": "WEB",
+    "keywords": [
+      "button name",
+      "mismatch"
+    ],
+    "error": "Button name mismatched",
+    "description": "This error occurs when the Verify Button Name action compares the input value with the actual button name and finds a mismatch.",
+    "solution": "Verify the expected button name matches the actual button text exactly, including spaces and case."
+  },
+  {
+    "id": "W53",
+    "category": "WEB",
+    "keywords": [
+      "no link text for the given element"
+    ],
+    "error": "There is no link text for the given element",
+    "description": "This error occurs when the Get Link Text or Verify Link Text action is executed but the element has no visible text, no href attribute, and no text content.",
+    "solution": "Verify the captured element is a valid link containing text or an href attribute. Recapture the correct link element if needed."
+  },
+  {
+    "id": "W54",
+    "category": "WEB",
+    "keywords": [
+      "link text",
+      "mismatch"
+    ],
+    "error": "Link Text mismatched",
+    "description": "This error occurs when the Verify Link Text action compares the input value with the actual link text and detects a mismatch.",
+    "solution": "Verify the expected link text matches the displayed link text exactly, including spaces, special characters, and case."
+  },
+  {
+    "id": "W55",
+    "category": "WEB",
+    "keywords": [
+      "not pressable"
+    ],
+    "error": "File type input Element is not Pressable, use uploadFile keyword instead",
+    "description": "This error occurs when the Press action is executed on a file upload control (input type=file), which cannot be pressed for file selection.",
+    "solution": "Use the UploadFile action instead of the Press action to upload files."
+  },
+  {
+    "id": "W56",
+    "category": "WEB",
+    "keywords": [
+      "failed focus of the element"
+    ],
+    "error": "Check key syntax and failed focus of the element",
+    "description": "This error occurs when the Press action cannot focus and click the element, typically due to a stale element or invalid locator.",
+    "solution": "Verify the element is visible and focusable, confirm its locator is valid, add a wait for full page load, and recapture the element if its properties changed."
+  },
+  {
+    "id": "W57",
+    "category": "WEB",
+    "keywords": [
+      "may not respond to double-click"
+    ],
+    "error": "Failed Element may not respond to double-click actions",
+    "description": "This error occurs when the Double Click action fails with an unexpected exception - the element may not support double-click interaction or its state prevented the action.",
+    "solution": "Verify the element supports double-click and is visible and stable during execution. Add a wait step or recapture the element and retry."
+  },
+  {
+    "id": "W58",
+    "category": "WEB",
+    "keywords": [
+      "right click failed"
+    ],
+    "error": "Right click failed",
+    "description": "This error occurs when the Right Click action fails with an unexpected exception - the element or browser session prevented the context-click.",
+    "solution": "Verify the element is visible, stable, and supports the context menu. Ensure no overlay blocks the element and retry."
+  },
+  {
+    "id": "W59",
+    "category": "WEB",
+    "keywords": [
+      "click on the element to upload file"
+    ],
+    "error": "Not able to click on the element to upload file",
+    "description": "This error occurs when the Upload File action cannot open the file selection dialog because the upload element is not clickable or the dialog does not appear within the specified wait time.",
+    "solution": "Verify the upload control is visible and clickable, increase the dialog wait time (third input parameter), and ensure no other window steals focus."
+  },
+  {
+    "id": "W60",
+    "category": "WEB",
+    "keywords": [
+      "index out of range"
+    ],
+    "error": "Invalid Input: Index out of range",
+    "description": "This error occurs when the Select Value By Index action targets a custom list, tab list, or menu control and the given index exceeds the number of available options.",
+    "solution": "Verify how many options the list contains at execution time and provide an index within that range."
+  },
+  {
+    "id": "W61",
+    "category": "WEB",
+    "keywords": [
+      "tablist"
+    ],
+    "error": "Error selecting li/tablist/menuitem by index/value",
+    "description": "This error occurs when an unexpected exception is raised while clicking the option of a custom list, tab list, or menu control located by index or by text.",
+    "solution": "Verify the list stays open and stable during selection, add a wait step for dynamic lists, and recapture the element if the control re-renders."
+  },
+  {
+    "id": "W62",
+    "category": "WEB",
+    "keywords": [
+      "give a number as"
+    ],
+    "error": "Invalid input : Give a number as a input",
+    "description": "This error occurs when the Select Value By Index action receives a non-numeric value where a numeric index is required.",
+    "solution": "Provide a valid whole number as the index in the Input Value column."
+  },
+  {
+    "id": "W63",
+    "category": "WEB",
+    "keywords": [
+      "element not found with given value"
+    ],
+    "error": "Element not found with given value input",
+    "description": "This error occurs when Select By Value, Select By Absolute Value, or Select Value By Text cannot find any option whose value or text matches the given input.",
+    "solution": "Verify the input matches an option's value/text exactly, including spaces and case, and that the list is fully loaded before selection."
+  },
+  {
+    "id": "W64",
+    "category": "WEB",
+    "keywords": [
+      "value, not found"
+    ],
+    "error": "Value, not found",
+    "description": "This error occurs when Select By Value, Select By Absolute Value, or Select Value By Text cannot find any option whose value or text matches the given input.",
+    "solution": "Verify the input matches an option's value/text exactly, including spaces and case, and that the list is fully loaded before selection."
+  },
+  {
+    "id": "W65",
+    "category": "WEB",
+    "keywords": [
+      "did not match with data list"
+    ],
+    "error": "Input did not match with data list",
+    "description": "This error occurs when the Select Value By Text action compares the input against the list of available option texts and finds no match.",
+    "solution": "Choose the expected value from the option list shown in the console output and update the Input Value column to match it exactly."
+  },
+  {
+    "id": "W66",
+    "category": "WEB",
+    "keywords": [
+      "count mismatched"
+    ],
+    "error": "Count mismatched",
+    "description": "This error occurs when the Verify Count action compares the expected count with the actual number of options in the dropdown/listbox and finds a difference.",
+    "solution": "Verify the expected count and ensure the list is fully loaded before executing the verification."
+  },
+  {
+    "id": "W67",
+    "category": "WEB",
+    "keywords": [
+      "not present in element"
+    ],
+    "error": "Provided input not present in element",
+    "description": "This error occurs when the Get All Values or Verify All Values action checks for a given value among the dropdown/listbox options and it is not present.",
+    "solution": "Verify the value exists in the list at execution time. Add a wait step if the options load dynamically."
+  },
+  {
+    "id": "W68",
+    "category": "WEB",
+    "keywords": [
+      "select not provided"
+    ],
+    "error": "Select not provided in input",
+    "description": "This error occurs when the Get Selected action runs on a table cell but no select (dropdown) element is provided in the specified cell input.",
+    "solution": "Verify the input identifies a cell that contains a select/dropdown control and include the select tag in the input where required."
+  },
+  {
+    "id": "W69",
+    "category": "WEB",
+    "keywords": [
+      "select not found in input"
+    ],
+    "error": "Select not found in input",
+    "description": "This error occurs when the Get Selected action runs on a table cell but no select (dropdown) element is found in the specified cell input.",
+    "solution": "Verify the input identifies a cell that contains a select/dropdown control and include the select tag in the input where required."
+  },
+  {
+    "id": "W70",
+    "category": "WEB",
+    "keywords": [
+      "failed to switch to frame"
+    ],
+    "error": "Control failed to switch to frame/iframe path",
+    "description": "This error occurs when the @Custom element flow attempts to switch into the frame/iframe indicated by the captured element path, but the switch fails.",
+    "solution": "Verify the frame/iframe structure has not changed since capture. Recapture the @Custom element if the page structure changed, and increase the timeout for slow-loading frames."
+  },
+  {
+    "id": "W71",
+    "category": "WEB",
+    "keywords": [
+      "custom object not found"
+    ],
+    "error": "Custom object not found (ERR_CUSTOM_NOTFOUND)",
+    "description": "This error occurs when no element matching the @Custom criteria is found within the element load timeout, including searches inside iframes.",
+    "solution": "Verify the element type, visible text, and index are correct and the element is present at execution time. Increase the element load timeout for slow pages and confirm the preceding VerifyExists step passed."
+  },
+  {
+    "id": "W72",
+    "category": "WEB",
+    "keywords": [
+      "negative element index"
+    ],
+    "error": "Negative element index (ERR_NEGATIVE_ELEMENT_INDEX)",
+    "description": "This error occurs when the @Custom element is used with a negative index value; the index must be zero or positive.",
+    "solution": "Provide a zero-or-positive index in the @Custom element input."
+  },
+  {
+    "id": "W73",
+    "category": "WEB",
+    "keywords": [
+      "number format exception"
+    ],
+    "error": "Number format exception (ERR_NUMBER_FORMAT_EXCEPTION)",
+    "description": "This error occurs when the index provided for the @Custom element is not a valid number.",
+    "solution": "Provide a valid numeric index in the @Custom element input."
+  },
+  {
+    "id": "W74",
+    "category": "WEB",
+    "keywords": [
+      "actual text does not match expected"
+    ],
+    "error": "Actual text does not match expected",
+    "description": "This error occurs when an unexpected exception is raised while the Verify Element Text action compares the values, typically due to an invalid element or browser session.",
+    "solution": "Verify the element is present and stable at execution time and retry. Check the execution log for the underlying exception."
+  },
+  {
+    "id": "W75",
+    "category": "WEB",
+    "keywords": [
+      "can't",
+      "accessed"
+    ],
+    "error": "Element can't accessed, error with browser",
+    "description": "This error occurs when an unexpected exception is raised while verifying the tooltip text - the element could not be accessed or the session was disrupted.",
+    "solution": "Verify the element is present and hoverable and the browser session is active, then retry."
+  },
+  {
+    "id": "W76",
+    "category": "WEB",
+    "keywords": [
+      "ag-grid tooltip"
+    ],
+    "error": "Not able to fetch the dynamic ag-grid tooltip text",
+    "description": "This error occurs when the Get AG-Grid Tooltip Text action performs the mouse hover on the grid cell but the dynamically appended tooltip element could not be captured from the DOM.",
+    "solution": "Verify the grid cell renders a tooltip on hover and the coordinates are correct and in the expected format, and ensure the grid is fully loaded."
+  },
+  {
+    "id": "W77",
+    "category": "WEB",
+    "keywords": [
+      "alert text",
+      "mismatch"
+    ],
+    "error": "Alert Text mismatched",
+    "description": "This error occurs when the Verify Popup Text action compares the input value with the alert text and finds a mismatch.",
+    "solution": "Verify the expected popup text in the Input Value column matches the alert text exactly, including spaces and case."
+  },
+  {
+    "id": "W78",
+    "category": "WEB",
+    "keywords": [
+      "not found inside the cell"
+    ],
+    "error": "Object not found: Radio button/Checkbox/Textbox not found inside the cell",
+    "description": "This error occurs when Select Radio Button, Select/Unselect Checkbox, or Get Status targets a grid cell and the cell does not contain an input element of the expected type.",
+    "solution": "Verify the row/column input points to the cell that actually contains the radio button or checkbox, and recapture the grid element if its structure changed."
+  },
+  {
+    "id": "W79",
+    "category": "WEB",
+    "keywords": [
+      "row number more than row count"
+    ],
+    "error": "Invalid input: Row number more than row count",
+    "description": "This error occurs when a grid operation receives a row index larger than the number of rows present in the resolved grid region.",
+    "solution": "Verify how many rows the grid/table contains at that point in the execution and provide a row number within that range."
+  },
+  {
+    "id": "W80",
+    "category": "WEB",
+    "keywords": [
+      "col number more than col count"
+    ],
+    "error": "Invalid input: Col number more than col count",
+    "description": "This error occurs when a grid or table operation receives a column index larger than the number of cells in the target row.",
+    "solution": "Verify how many columns the row contains and provide a column number within that range."
+  },
+  {
+    "id": "W81",
+    "category": "WEB",
+    "keywords": [
+      "text is not present"
+    ],
+    "error": "Text is not present",
+    "description": "This error occurs when the Verify Text Exists action searches the page (including frames and iframes) for the given text and finds zero occurrences.",
+    "solution": "Verify the text is displayed on the page at execution time, including correct spelling, case, and any dynamic content that may change the text."
+  },
+  {
+    "id": "W82",
+    "category": "WEB",
+    "keywords": [
+      "error occurred while verifying text"
+    ],
+    "error": "Error occurred while verifying text",
+    "description": "This error occurs when an unexpected exception is raised while the Verify Text Exists action counts the text occurrences on the page.",
+    "solution": "Verify the browser session is active and the page is fully loaded, then retry. Check the execution log for the underlying exception."
+  },
+  {
+    "id": "W83",
+    "category": "WEB",
+    "keywords": [
+      "error fetching row count"
+    ],
+    "error": "Error fetching row count",
+    "description": "This error occurs when the Get Row Count action cannot compute a valid count from the table or grid, typically because the table structure is not recognized.",
+    "solution": "Verify the captured element is the table/grid itself and the table is fully loaded. Recapture the element if the structure changed."
+  },
+  {
+    "id": "W84",
+    "category": "WEB",
+    "keywords": [
+      "error fetching column count"
+    ],
+    "error": "Error fetching column count",
+    "description": "This error occurs when the Get Column Count action cannot compute a valid count from the table or grid, typically because the table structure is not recognized.",
+    "solution": "Verify the captured element is the table/grid itself and the table is fully loaded. Recapture the element if the structure changed."
+  },
+  {
+    "id": "W85",
+    "category": "WEB",
+    "keywords": [
+      "element is hidden"
+    ],
+    "error": "Element is hidden",
+    "description": "This error occurs when a table/grid keyword targets a table that exists in the DOM but is not visible on screen.",
+    "solution": "Verify the table is rendered and visible at execution time, scroll it into view, and add a wait/synchronization step for pages that render the table late."
+  },
+  {
+    "id": "W86",
+    "category": "WEB",
+    "keywords": [
+      "correct syntax for row using name"
+    ],
+    "error": "Not a correct Syntax for row using name",
+    "description": "This error occurs when Get/Verify Cell Value, Cell Click, Right Cell Click, or Double Cell Click uses row-by-name addressing and the input does not follow the expected syntax.",
+    "solution": "Provide the row/column condition in the supported format for name-based addressing as described in the keyword documentation."
+  },
+  {
+    "id": "W87",
+    "category": "WEB",
+    "keywords": [
+      "unable to retrieve the cell value"
+    ],
+    "error": "Unable to retrieve the cell value",
+    "description": "This error occurs when the Get Cell Value or Verify Cell Value action locates the cell but cannot read a value from it.",
+    "solution": "Verify the cell actually contains a value at execution time and the row/column input points to the correct cell."
+  },
+  {
+    "id": "W88",
+    "category": "WEB",
+    "keywords": [
+      "column not found"
+    ],
+    "error": "Column not found",
+    "description": "This error occurs when Get/Verify Cell Value or Cell Click addresses a column (by number or name) that does not exist in the table.",
+    "solution": "Verify the column number or name against the actual table structure and update the input."
+  },
+  {
+    "id": "W89",
+    "category": "WEB",
+    "keywords": [
+      "cell value not found"
+    ],
+    "error": "Cell value not found. Check table, row, and column",
+    "description": "This error occurs when an unexpected exception is raised while reading the cell value, typically because the table, row, or column reference is invalid.",
+    "solution": "Verify the table element and the row/column input are correct, and ensure the table is fully loaded before the action."
+  },
+  {
+    "id": "W90",
+    "category": "WEB",
+    "keywords": [
+      "no cell tool tip present"
+    ],
+    "error": "No cell tool tip present for the cell",
+    "description": "This error occurs when the Get Cell Tooltip action targets a cell that does not render any tooltip.",
+    "solution": "Verify the cell actually shows a tooltip on hover and the row/column input points to the correct cell."
+  },
+  {
+    "id": "W91",
+    "category": "WEB",
+    "keywords": [
+      "no such columnheader"
+    ],
+    "error": "No such columnheader with name exists",
+    "description": "This error occurs when the Right Cell Click or Double Cell Click action addresses a column header by name and no header with that name exists in the grid.",
+    "solution": "Verify the column header name matches the grid exactly, including spaces and case."
+  },
+  {
+    "id": "W92",
+    "category": "WEB",
+    "keywords": [
+      "error in fetching row number"
+    ],
+    "error": "Error in fetching Row number",
+    "description": "This error occurs when the Get Row Number By Text action cannot resolve a valid row number for the given text.",
+    "solution": "Verify the text exists in the table and the input follows the expected format for the keyword."
+  },
+  {
+    "id": "W93",
+    "category": "WEB",
+    "keywords": [
+      "could not find the text by row number"
+    ],
+    "error": "Could not find the text by Row number",
+    "description": "This error occurs when the Get Row Number By Text action searches the table for the given text and does not find it.",
+    "solution": "Verify the text is present in the table at execution time, including exact spelling, case, and spaces."
+  },
+  {
+    "id": "W94",
+    "category": "WEB",
+    "keywords": [
+      "should be a non-zero integer"
+    ],
+    "error": "\"times\" should be a non-zero integer",
+    "description": "This error occurs when the Vertical Scroll or Horizontal Scroll action receives a scroll count that is not a non-zero integer.",
+    "solution": "Provide a non-zero whole number for the number of scrolls in the Input Value column."
+  }
+]

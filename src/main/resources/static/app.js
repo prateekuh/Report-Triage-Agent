@@ -3,6 +3,8 @@
    ============================================================ */
 const MAX = 25 * 1024 * 1024, JSONMAX = 20;
 let files = [], runs = [], triage = null, busy = false, analysed = false;
+let rawHidden = new Set();
+let docsMatchedTexts = new Set();
 
 const ICO = {
   fail: 'M12 8v5m0 3h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
@@ -14,7 +16,8 @@ const ICO = {
   block:'M4.9 4.9 19.1 19.1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   bulb: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',
   stop: 'M9 9h6v6H9zM12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
-  copy: 'M9 9h10v12H9zM5 15V3h10'
+  copy: 'M9 9h10v12H9zM5 15V3h10',
+  doc: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5z'
 };
 
 const CAT_ICON = {
@@ -32,9 +35,21 @@ window.addEventListener('DOMContentLoaded', () => {
   fi.onchange = () => { addFiles([...fi.files]); fi.value = ''; };
   dz.ondragover = e => { e.preventDefault(); dz.classList.add('hov'); };
   dz.ondragleave = () => dz.classList.remove('hov');
-  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('hov'); addFiles([...e.dataTransfer.files]); };
+  dz.ondrop = e => {
+    e.preventDefault(); dz.classList.remove('hov');
+    if (files.length > 0) { toast('Remove the current files first, then drop new ones.'); return; }
+    addFiles([...e.dataTransfer.files]);
+  };
   checkSaved();
 });
+
+function chooseFiles() {
+  if (files.length > 0) {
+    toast('Remove the current files first, then choose new ones.');
+    return;
+  }
+  document.getElementById('f').click();
+}
 
 function checkSaved() {
   fetch('/api/saved/list').then(r => r.json()).then(d => {
@@ -109,8 +124,11 @@ function lockChat(off) {
 
 function reset() {
   files = []; runs = []; triage = null; busy = false; analysed = false;
+  rawHidden.clear();
+  docsMatchedTexts = new Set();
+  document.querySelectorAll('.lgbtn').forEach(b => b.classList.remove('off'));
   drawChips();
-  ['res', 'raw', 'about'].forEach(id => document.getElementById(id).classList.add('hide'));
+  ['res', 'raw', 'errors', 'about'].forEach(id => document.getElementById(id).classList.add('hide'));
   document.getElementById('prog').classList.remove('on');
   document.getElementById('pill').classList.add('hide');
   ['chat', 'notes', 'clusters'].forEach(id => document.getElementById(id).innerHTML = '');
@@ -120,6 +138,8 @@ function reset() {
   document.getElementById('hfile').textContent = 'Upload execution reports';
   document.getElementById('hsub').textContent = 'JSON, PDF or HTML from any test run';
   document.getElementById('nRaw').disabled = true;
+  document.getElementById('nErrors').disabled = true;
+  document.getElementById('errCount').classList.add('hide');
   document.getElementById('nNew').disabled = true;
   view('t');
   checkSaved();
@@ -129,16 +149,21 @@ function view(w) {
   const up = document.getElementById('uploadview');
   const res = document.getElementById('res');
   const raw = document.getElementById('raw');
+  const errs = document.getElementById('errors');
   const ab = document.getElementById('about');
 
   up.classList.add('hide'); res.classList.add('hide');
-  raw.classList.add('hide'); ab.classList.add('hide');
+  raw.classList.add('hide'); errs.classList.add('hide'); ab.classList.add('hide');
 
-  ['nAnalysis', 'nRaw', 'nAbout'].forEach(id => document.getElementById(id).classList.remove('act'));
+  ['nAnalysis', 'nRaw', 'nErrors', 'nAbout'].forEach(id => document.getElementById(id).classList.remove('act'));
 
   if (w === 'r') {
     raw.classList.remove('hide');
     document.getElementById('nRaw').classList.add('act');
+  } else if (w === 'e') {
+    errs.classList.remove('hide');
+    document.getElementById('nErrors').classList.add('act');
+    renderErrors();
   } else if (w === 'a') {
     ab.classList.remove('hide');
     document.getElementById('nAbout').classList.add('act');
@@ -266,6 +291,46 @@ function row(k, v) {
   return '<div class="r"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>';
 }
 
+function docsTile() {
+  return '<div class="st" id="docsCovTile" onclick="view(\'e\')" style="cursor:pointer"'
+       +   ' title="Click to see per-error documentation coverage">'
+       + '<div class="sthead"><div class="sti c3"><svg viewBox="0 0 24 24"><path d="' + ICO.doc + '"/></svg></div>'
+       + '<span class="l">Docs available</span></div>'
+       + '<b id="docsCovVal">\u2013</b><span class="s" id="docsCovSub">Checking documentation\u2026</span></div>';
+}
+
+function updateDocsCoverage() {
+  const all = steps().filter(x => (x.s.status === 'FAIL' || x.s.status === 'TERMINATE') && x.s.error);
+  const val = document.getElementById('docsCovVal');
+  const sub = document.getElementById('docsCovSub');
+  if (!val || !sub) return;
+
+  if (!all.length) {
+    val.textContent = '\u2013';
+    sub.textContent = 'No failures to check';
+    docsMatchedTexts = new Set();
+    return;
+  }
+
+  fetch('/api/docs/coverage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(all.map(x => x.s.error))
+  })
+    .then(r => r.json())
+    .then(d => {
+      val.textContent = d.matched;
+      sub.textContent = 'of ' + d.total + ' failures have documentation';
+      docsMatchedTexts = new Set((d.results || []).filter(r => r.matched).map(r => r.error));
+      const errs = document.getElementById('errors');
+      if (errs && !errs.classList.contains('hide')) renderErrors();
+    })
+    .catch(() => {
+      val.textContent = '\u2013';
+      sub.textContent = 'Could not check documentation coverage';
+    });
+}
+
 function quickStats() {
   const all = steps();
   const f = all.filter(x => x.s.status === 'FAIL' || x.s.status === 'TERMINATE').length;
@@ -279,7 +344,9 @@ function quickStats() {
     + tile('\u2013', 'Root causes', 'Identified by the agent', ICO.root, 'c3')
     + tile('\u2013', 'Real bugs', 'Product defects found', ICO.bug, 'c1')
     + tile((p ? Math.round(h * 100 / p) : 0) + '%', 'Via self-heal', 'Passed on an alternative locator', ICO.heal, 'c4')
-    + tile('\u2013', 'Minutes lost', 'Execution time on failures', ICO.time, 'c5');
+    + tile('\u2013', 'Minutes lost', 'Execution time on failures', ICO.time, 'c5')
+    + docsTile();
+  updateDocsCoverage();
 
   const r0 = runs[0] || {};
   document.getElementById('kv').innerHTML =
@@ -297,6 +364,11 @@ function quickStats() {
   document.getElementById('rawmeta').textContent =
     runs.length + ' test case' + (runs.length === 1 ? '' : 's') + ' \u00b7 ' + all.length + ' steps';
   document.getElementById('nRaw').disabled = false;
+  document.getElementById('nErrors').disabled = false;
+  const errBadge = document.getElementById('errCount');
+  const errN = all.filter(x => (x.s.status === 'FAIL' || x.s.status === 'TERMINATE') && x.s.error).length;
+  errBadge.textContent = errN;
+  errBadge.classList.toggle('hide', errN === 0);
   document.getElementById('nNew').disabled = false;
 }
 
@@ -319,7 +391,9 @@ function paint(t) {
     + tile(cl.length, 'Root causes', 'Identified by the agent', ICO.root, 'c3')
     + tile(bugs, 'Real bugs', 'Product defects found', ICO.bug, 'c1')
     + tile((f.selfHealPercentOfPasses || 0) + '%', 'Via self-heal', 'Passed on an alternative locator', ICO.heal, 'c4')
-    + tile(f.minutesLostOnFailures || 0, 'Minutes lost', 'Execution time on failures', ICO.time, 'c5');
+    + tile(f.minutesLostOnFailures || 0, 'Minutes lost', 'Execution time on failures', ICO.time, 'c5')
+    + docsTile();
+  updateDocsCoverage();
 
   let n = '';
   if (t.headline) n += note('', ICO.bulb, 'Headline', t.headline);
@@ -354,11 +428,14 @@ function paint(t) {
   (t.candidates || []).forEach(c => by[c.candidateId] = c);
 
   cl.forEach((c, i) => {
-    const keys = [];
+    const memberSteps = [];
     (c.candidateIds || []).forEach(id => {
       const cd = by[id];
-      if (cd) (cd.steps || []).forEach(s => keys.push(s.stepKey));
+      if (cd) (cd.steps || []).forEach(s => memberSteps.push(s));
     });
+    const keys = memberSteps.map(s => s.stepKey);
+    const rootStep = resolveRoot(memberSteps, c.rootCauseStep);
+    const linked = memberSteps.filter(s => !rootStep || s.stepKey !== rootStep.stepKey);
     const cat = c.category || '';
     const el = document.createElement('div');
     el.className = 'card ' + cat;
@@ -371,7 +448,23 @@ function paint(t) {
       +     '<span class="b m">' + esc(c.confidence || '') + ' confidence</span>'
       +     '<span class="b m">' + keys.length + ' step' + (keys.length === 1 ? '' : 's') + '</span>'
       +     '</div></div></div>'
-      + (c.rootCauseStep ? '<div class="lb">Root cause step</div><div class="mono">' + esc(c.rootCauseStep) + '</div>' : '')
+      + (c.rootCauseStep
+          ? '<div class="lb">Root cause step</div><div class="mono">'
+            + '<span class="rcbadge root" style="margin-right:8px">ROOT</span>'
+            + esc(c.rootCauseStep) + '</div>'
+            + '<button class="btn s" style="margin-top:8px" data-err="'
+            + esc((rootStep && rootStep.error) || c.rootCauseStep)
+            + '" onclick="openDocsModal(this.dataset.err)">'
+            + '<svg viewBox="0 0 24 24" style="width:13px;height:13px;margin-right:2px;fill:none;stroke:currentColor;stroke-width:1.9">'
+            + '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/></svg>'
+            + 'Explain via docs</button>'
+          : '')
+      + (linked.length
+          ? '<div class="lb">Linked steps <span class="lbsub">(' + linked.length
+            + ' \u2014 cascading, not separate issues)</span></div><div class="bdg">'
+            + linked.map(s => '<span class="rcbadge linked">' + esc(s.step || '') + '</span>').join('')
+            + '</div>'
+          : '')
       + '<div class="lb">Why the agent thinks so</div><div class="tx">' + esc(c.reasoning || '') + '</div>'
       + '<div class="lb">Recommended action</div><div class="tx">' + esc(c.recommendedAction || '') + '</div>'
       + (c.jiraDraft && c.jiraDraft.title
@@ -381,7 +474,7 @@ function paint(t) {
             + '<button class="btn s" style="margin-top:12px" onclick="cp(' + i + ',this)">Copy ticket</button></div>'
           : '');
     box.appendChild(el);
-    setTimeout(() => { el.classList.add('in'); claim(keys); }, 260 + i * 400);
+    setTimeout(() => { el.classList.add('in'); markSteps(rootStep, memberSteps); }, 260 + i * 400);
   });
 }
 
@@ -412,15 +505,138 @@ function drawRaw() {
     h += '</tbody>';
   });
   document.getElementById('tbl').innerHTML = h;
+  applyRawFilter();
+}
+
+/* ============================================================
+   RAW REPORT FILTER (Pass / Fail / Skipped)
+   ============================================================ */
+function toggleRawFilter(key) {
+  if (rawHidden.has(key)) rawHidden.delete(key); else rawHidden.add(key);
+  const btn = document.querySelector('.lgbtn[data-status="' + key + '"]');
+  if (btn) btn.classList.toggle('off', rawHidden.has(key));
+  applyRawFilter();
+}
+
+function applyRawFilter() {
+  document.querySelectorAll('#tbl tr.row').forEach(tr => {
+    let key = 'PASS';
+    if (tr.classList.contains('f')) key = 'FAIL';
+    else if (tr.classList.contains('sk')) key = 'SKIPPED';
+    tr.classList.toggle('fhide', rawHidden.has(key));
+  });
 }
 
 function fold(i) { document.getElementById('tb' + i).classList.toggle('open'); }
 function cell(v) { return '<td>' + esc(v || '') + '</td>'; }
 
-function claim(keys) {
-  keys.forEach(k => {
-    const tr = document.querySelector('tr[data-k="' + k.replace(/(["\\])/g, '\\$1') + '"]');
-    if (tr) tr.classList.add('c');
+/* ============================================================
+   ERROR LOGS SECTION
+   ============================================================ */
+function renderErrors() {
+  const box = document.getElementById('errSearch');
+  const q = (box ? box.value : '').toLowerCase();
+  const all = steps().filter(x => (x.s.status === 'FAIL' || x.s.status === 'TERMINATE') && x.s.error);
+  const filtered = q ? all.filter(x =>
+      x.s.error.toLowerCase().includes(q)
+   || (x.s.description || '').toLowerCase().includes(q)
+   || (x.s.group || '').toLowerCase().includes(q)) : all;
+
+  document.getElementById('errMeta').textContent =
+    filtered.length + ' of ' + all.length + ' error' + (all.length === 1 ? '' : 's');
+
+  if (!all.length) {
+    document.getElementById('errList').innerHTML =
+        '<div class="clean"><div class="ic"></div><h3>No errors in this run</h3>'
+      + '<p>Nothing failed with a recorded error message.</p></div>';
+    return;
+  }
+
+  document.getElementById('errList').innerHTML = filtered.map(x => {
+    const inDocs = docsMatchedTexts.has(x.s.error);
+    return '<div class="errrow">'
+    + '<div class="errtop"><b>' + esc(x.r.testCase || x.r.source) + '</b>'
+    +   '<span class="b m">' + esc(x.s.group) + '</span>'
+    +   '<span class="b m">' + esc(x.s.stepLabel) + '</span>'
+    +   '<span class="doccov ' + (inDocs ? 'yes' : 'no') + '">' + (inDocs ? '\u2713 In docs' : 'Not in docs') + '</span>'
+    +   '</div>'
+    + '<div class="errmsg">' + esc(x.s.error) + '</div>'
+    + (x.s.description ? '<div class="errdesc">' + esc(x.s.description) + '</div>' : '')
+    + '<button class="btn s" data-err="' + esc(x.s.error) + '" onclick="openDocsModal(this.dataset.err)">'
+    +   '<svg viewBox="0 0 24 24" style="width:13px;height:13px;margin-right:2px;fill:none;stroke:currentColor;stroke-width:1.9">'
+    +   '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/></svg>'
+    +   'Explain via docs</button></div>';
+  }).join('');
+}
+
+/* ============================================================
+   DOC-GROUNDED EXPLANATION MODAL
+   ============================================================ */
+function openDocsModal(errorText) {
+  if (!errorText) return;
+  const modal = document.getElementById('docmodal');
+  const body = document.getElementById('docmodalbody');
+  const badge = document.getElementById('docmodalbadge');
+  document.getElementById('docmodalerr').textContent = errorText;
+  document.getElementById('docmodallink').href = 'https://docs.avoautomation.com/avo-assure/error-logs';
+  body.textContent = 'Looking this up in Avo\u2019s documentation\u2026';
+  badge.className = 'docmodalbadge hide';
+  badge.textContent = '';
+  modal.classList.remove('hide');
+
+  fetch('/api/docs/explain?error=' + encodeURIComponent(errorText))
+    .then(r => r.json())
+    .then(d => {
+      body.textContent = d.answer || 'No explanation was returned.';
+      if (d.docUrl) document.getElementById('docmodallink').href = d.docUrl;
+      if (d.source === 'catalog' && d.category) {
+        badge.className = 'docmodalbadge ' + d.category.toLowerCase();
+        badge.textContent = d.category + ' \u00b7 matched "' + d.matchedError + '"';
+      } else {
+        badge.className = 'docmodalbadge live';
+        badge.textContent = 'Live lookup \u2014 no exact catalog match';
+      }
+    })
+    .catch(e => { body.textContent = 'Could not reach the documentation service: ' + e.message; });
+}
+
+function closeDocsModal() {
+  document.getElementById('docmodal').classList.add('hide');
+}
+
+function resolveRoot(steps, rootCauseText) {
+  if (!steps.length) return null;
+  const txt = (rootCauseText || '').toLowerCase();
+  let best = null, bestScore = -1;
+  steps.forEach(s => {
+    let score = 0;
+    if (s.group && txt.includes(String(s.group).toLowerCase())) score++;
+    if (s.step && txt.includes(String(s.step).toLowerCase())) score++;
+    if (s.error && s.error.length > 4 && txt.includes(String(s.error).slice(0, 24).toLowerCase())) score += 2;
+    if (score > bestScore) { bestScore = score; best = s; }
+  });
+  if (bestScore > 0) return best;
+  return steps.slice().sort((a, b) => {
+    const [sa, ia] = a.stepKey.split('#'), [sb, ib] = b.stepKey.split('#');
+    return sa !== sb ? sa.localeCompare(sb) : parseInt(ia) - parseInt(ib);
+  })[0];
+}
+
+function markSteps(rootStep, steps) {
+  const rootKey = rootStep ? rootStep.stepKey : null;
+  const rootLabel = rootStep ? rootStep.step : '';
+  steps.forEach(s => {
+    const tr = document.querySelector('tr[data-k="' + s.stepKey.replace(/(["\\])/g, '\\$1') + '"]');
+    if (!tr) return;
+    const isRoot = s.stepKey === rootKey;
+    tr.classList.add(isRoot ? 'rc' : 'c');
+    const dcell = tr.children[4];
+    if (dcell && !dcell.querySelector('.rcbadge')) {
+      const b = document.createElement('span');
+      b.className = 'rcbadge ' + (isRoot ? 'root' : 'linked');
+      b.textContent = isRoot ? 'ROOT CAUSE' : ('linked \u2192 ' + rootLabel);
+      dcell.insertBefore(b, dcell.firstChild);
+    }
   });
 }
 
