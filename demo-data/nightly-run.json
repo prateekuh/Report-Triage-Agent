@@ -1,0 +1,20 @@
+{
+  "runId": "NIGHTLY-2026-07-29",
+  "totalTests": 500,
+  "failures": [
+    {"test": "Checkout_CreditCard_Success", "step": "Click Pay Now", "error": "ConnectionRefused: POST /pay - connection refused", "timestamp": "02:14:07", "log": "gateway host unreachable after 3 retries"},
+    {"test": "Checkout_UPI_Success", "step": "Click Pay Now", "error": "SocketTimeoutException: read timed out after 30s", "timestamp": "02:16:31", "log": "no response from payment host"},
+    {"test": "Checkout_Wallet_Success", "step": "Click Pay Now", "error": "ConnectionRefused: POST /pay - connection refused", "timestamp": "02:18:44", "log": "gateway host unreachable after 3 retries"},
+    {"test": "Checkout_SavedCard_Success", "step": "Click Pay Now", "error": "HTTP 502 Bad Gateway from payment service", "timestamp": "02:21:09", "log": "upstream returned 502"},
+    {"test": "Order_Confirmation_Email", "step": "Verify confirmation page", "error": "ElementNotFound: div.order-success not present", "timestamp": "02:23:55", "log": "page still on payment screen"},
+    {"test": "Invoice_GST_Calculation", "step": "Verify GST amount", "error": "AssertionError: expected 180.00 but found 178.20", "timestamp": "02:31:12", "log": "invoice total 1178.20 for base 1000.00"},
+    {"test": "Invoice_GST_Multiline", "step": "Verify GST amount", "error": "AssertionError: expected 540.00 but found 534.60", "timestamp": "02:33:40", "log": "invoice total 3534.60 for base 3000.00"},
+    {"test": "Invoice_GST_Discounted", "step": "Verify GST total", "error": "AssertionError: expected 90.00 but found 89.10", "timestamp": "02:35:02", "log": "discounted base 500.00 tax 89.10"},
+    {"test": "Login_Standard_User", "step": "Click Submit button", "error": "NoSuchElementException: locator #btn-login not found", "timestamp": "02:40:18", "log": "DOM shows button id changed to #login-submit"},
+    {"test": "Login_Admin_User", "step": "Click Submit button", "error": "NoSuchElementException: locator #btn-login not found", "timestamp": "02:41:02", "log": "DOM shows button id changed to #login-submit"},
+    {"test": "Login_Remember_Me", "step": "Click Submit button", "error": "NoSuchElementException: locator #btn-login not found", "timestamp": "02:41:47", "log": "DOM shows button id changed to #login-submit"},
+    {"test": "Customer_Search_ByEmail", "step": "Verify search result row", "error": "AssertionError: expected 1 row but found 0", "timestamp": "02:52:20", "log": "user testuser_2024@demo.com not found in DB"},
+    {"test": "Customer_Profile_Update", "step": "Load customer record", "error": "AssertionError: customer id CUST-2024-881 not found", "timestamp": "02:54:06", "log": "seed data expired on 2026-06-30"},
+    {"test": "Loyalty_Points_Redeem", "step": "Verify points balance", "error": "AssertionError: expected 1200 but found 0", "timestamp": "02:56:33", "log": "test account has no loyalty history"}
+  ]
+}
