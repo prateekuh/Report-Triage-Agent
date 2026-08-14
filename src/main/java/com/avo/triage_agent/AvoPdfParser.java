@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 public class AvoPdfParser {
 
     private static final Pattern STEP = Pattern.compile(
-            "^\\s*(?:\\d+\\s+)*\\w?tep\\s*(\\d+)\\s+(PASS|FAIL|TERMINATE|WARNING|SKIP)?\\s*"
+            "^\\s*(?:\\d+\\s+)*\\w?tep\\s*(\\d+)\\s+(PASS|FAIL|TERMINATE|WARNING|SKIPPED|SKIP)?\\s*"
           + "(\\d+:\\d{2}:\\d{2}(?:\\.\\d+)?)?\\s*(.*)$",
             Pattern.CASE_INSENSITIVE);
 
@@ -149,7 +149,7 @@ public class AvoPdfParser {
                 } else {
                     open = new Block(Type.STEP);
                     open.label = "step" + stepM.group(1);
-                    open.status = stepM.group(2).toUpperCase();
+                    open.status = StatusNormalizer.normalise(stepM.group(2));
                     open.elapsed = stepM.group(3) == null ? "" : stepM.group(3);
                     buf.append(stepM.group(4) == null ? "" : stepM.group(4));
                 }

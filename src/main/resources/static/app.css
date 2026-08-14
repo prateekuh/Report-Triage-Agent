@@ -60,6 +60,11 @@ nav button[data-tip]:not(:disabled):hover::after{
   content:attr(data-tip);position:absolute;left:8px;top:calc(100% + 7px);background:var(--tip);
   color:#F0F0F6;font-size:11.5px;font-weight:450;padding:8px 11px;border-radius:9px;width:190px;
   line-height:1.5;z-index:200;box-shadow:var(--sh-l);pointer-events:none;animation:tip .14s ease}
+.btn[data-tip]:hover::after{
+  content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);
+  background:var(--tip);color:#F0F0F6;font-size:11.5px;font-weight:450;padding:8px 11px;
+  border-radius:9px;width:200px;line-height:1.5;z-index:200;box-shadow:var(--sh-l);
+  pointer-events:none;animation:tip .14s ease;text-align:left}
 @keyframes tip{from{opacity:0;transform:translateY(-4px)}}
 
 /* ============================================================
@@ -91,7 +96,7 @@ body.dark header{background:rgba(23,23,31,.85)}
    ============================================================ */
 .btn{border:0;border-radius:var(--r);padding:10px 18px;font-size:13.5px;font-weight:600;
      cursor:pointer;font-family:inherit;transition:.14s;display:inline-flex;align-items:center;
-     justify-content:center;gap:7px;letter-spacing:-.01em}
+     justify-content:center;gap:7px;letter-spacing:-.01em;position:relative}
 .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;
          stroke-linecap:round;stroke-linejoin:round}
 .btn.p{background:var(--ac);color:#fff;box-shadow:0 1px 2px rgba(91,63,212,.25)}
@@ -202,7 +207,7 @@ body.dark header{background:rgba(23,23,31,.85)}
      justify-content:center}
 .sti svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;
          stroke-linecap:round;stroke-linejoin:round}
-.st .l{font-size:12px;font-weight:600;color:var(--mid)}
+.st .l{font-size:12px;font-weight:650;color:var(--ink);opacity:.72}
 .st b{display:block;font-size:27px;font-weight:650;letter-spacing:-.045em;line-height:1.1}
 .st .s{font-size:11px;color:var(--dim);margin-top:3px;display:block;line-height:1.4}
 .sti.c1{background:var(--bad-l);color:var(--bad)}
@@ -210,6 +215,21 @@ body.dark header{background:rgba(23,23,31,.85)}
 .sti.c3{background:var(--ac-l);color:var(--ac)}
 .sti.c4{background:var(--ok-l);color:var(--ok)}
 .sti.c5{background:var(--info-l);color:var(--info)}
+
+/* ============================================================
+   ROI BANNER
+   ============================================================ */
+.roiban{display:flex;align-items:center;gap:14px;
+        background:linear-gradient(120deg,var(--ac-l) 0%,var(--ac-l) 55%,var(--card) 100%);
+        border:1px solid var(--ac-b);border-radius:var(--r-l);padding:16px 20px;
+        margin-bottom:14px;box-shadow:var(--sh)}
+.roiico{width:38px;height:38px;border-radius:11px;background:var(--ac);flex:none;
+        display:flex;align-items:center;justify-content:center}
+.roiico svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;
+            stroke-linecap:round;stroke-linejoin:round}
+.roimain{font-size:14px;font-weight:600;color:var(--ink);line-height:1.5}
+.roimain b{color:var(--ac-d)}
+.roisub{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5}
 
 /* ============================================================
    NOTES
@@ -236,6 +256,14 @@ body.dark header{background:rgba(23,23,31,.85)}
       stroke-linecap:round;stroke-linejoin:round}
 .hdr h2 em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--dim)}
 .legend{display:flex;gap:8px;font-size:11.5px;color:var(--dim)}
+.clfilter{display:flex;gap:22px;flex-wrap:wrap;align-items:center;background:var(--card);
+          border:1px solid var(--line);border-radius:var(--r-l);padding:12px 16px;margin-bottom:12px;
+          box-shadow:var(--sh)}
+.clfgroup{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.clflabel{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+          color:var(--dim);margin-right:2px}
+.clfgroup select{border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:11.5px;
+                  font-family:inherit;background:var(--card);color:var(--ink);cursor:pointer}
 .lgbtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
        border-radius:20px;padding:5px 12px;font-size:11.5px;font-family:inherit;font-weight:500;
        color:var(--ink);cursor:pointer;transition:.14s}
@@ -275,7 +303,12 @@ body.dark header{background:rgba(23,23,31,.85)}
 .b.TEST_DATA{background:var(--vio-l);color:var(--vio)}
 .b.m{background:var(--line2);color:var(--mid)}
 .lb{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);
-    font-weight:600;margin:16px 0 6px}
+    font-weight:600;margin:16px 0 6px;display:flex;align-items:center;gap:8px}
+.simplifybtn{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);
+             color:var(--mid);font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;
+             padding:3px 9px;border-radius:20px;cursor:pointer;font-family:inherit}
+.simplifybtn:hover{border-color:var(--ac-b);color:var(--ac)}
+.simplifybtn.act{background:var(--ac-l);border-color:var(--ac-b);color:var(--ac)}
 .mono{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:12.5px;background:var(--line2);
       border:1px solid var(--line);border-radius:9px;padding:10px 12px;line-height:1.55;
       word-break:break-word;color:var(--mid)}
@@ -284,6 +317,16 @@ body.dark header{background:rgba(23,23,31,.85)}
       background:var(--line2)}
 .jira h4{font-size:13px;font-weight:650;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .jira h4 svg{width:15px;height:15px;fill:none;stroke:var(--bad);stroke-width:1.9;flex:none}
+.knownwrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.knownbadge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+            padding:4px 11px;border-radius:20px;background:var(--vio-l);color:var(--vio)}
+.fbwrap{display:flex;align-items:center;gap:8px;margin-top:8px}
+.fblabel{font-size:11px;color:var(--dim);font-weight:500}
+.fbbtn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:5px 10px;
+       font-size:13px;cursor:pointer;line-height:1;transition:.14s}
+.fbbtn:hover:not(:disabled){border-color:var(--ac-b);background:var(--ac-l)}
+.fbbtn:disabled{cursor:default}
+.fbbtn.act{border-color:var(--ac-b);background:var(--ac-l)}
 
 /* ============================================================
    EMPTY STATE
@@ -360,13 +403,16 @@ th:nth-child(6),td:nth-child(6){width:24%}
 tr.f td{background:var(--bad-l)}
 tr.sk td{background:var(--warn-l)}
 tr.c td{opacity:.4;text-decoration:line-through}
-tr.fhide{display:none}
+.fhide{display:none}
 tr.rc td{background:var(--bad-l)!important;font-weight:600;border-left:3px solid var(--bad)}
 .rcbadge{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.03em;
   padding:2px 8px;border-radius:20px;margin-right:7px;white-space:nowrap;vertical-align:middle;
   text-decoration:none}
 .rcbadge.root{background:var(--bad);color:#fff}
 .rcbadge.linked{background:var(--line2);color:var(--dim);font-weight:600}
+.rcbadge.more{background:var(--ac-l);color:var(--ac);border:1px solid var(--ac-b);cursor:pointer;
+              font-family:inherit}
+.rcbadge.more:hover{background:var(--ac-b)}
 .lbsub{font-weight:500;color:var(--dim);text-transform:none;letter-spacing:0;font-size:11px}
 .sx{font-weight:600;font-size:10.5px;letter-spacing:.03em;padding:3px 8px;border-radius:20px}
 .sx.FAIL,.sx.TERMINATE{background:var(--bad-l);color:var(--bad)}
@@ -396,9 +442,11 @@ tbody:not(.open) tr.row{display:none}
 .abi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;
          stroke-linecap:round;stroke-linejoin:round}
 .abi.c1{background:var(--bad-l);color:var(--bad)}
+.abi.c2{background:var(--warn-l);color:var(--warn)}
 .abi.c3{background:var(--ac-l);color:var(--ac)}
 .abi.c4{background:var(--ok-l);color:var(--ok)}
 .abi.c5{background:var(--info-l);color:var(--info)}
+.abi.c6{background:var(--vio-l);color:var(--vio)}
 .abcard h3{font-size:16px;font-weight:650;margin-bottom:10px;letter-spacing:-.02em}
 .abcard p{font-size:14px;color:var(--mid);line-height:1.75;margin-bottom:12px}
 .abcard p:last-child{margin-bottom:0}

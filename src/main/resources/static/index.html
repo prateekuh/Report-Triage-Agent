@@ -164,6 +164,7 @@
 
     <div id="res" class="hide">
       <div class="stats" id="stats"></div>
+      <div id="roiBanner"></div>
       <div id="notes"></div>
       <div class="cols">
         <div id="clusters"></div>
@@ -234,13 +235,14 @@
     <div id="about" class="hide">
       <div class="abgrid">
         <div class="abcard span2">
-          <h3>What this does</h3>
+          <h3>What this does ?</h3>
           <p>A nightly run ends with dozens of failed steps. Someone spends the first hours of the
              morning opening them one by one, asking the same question each time: is this a real
              product bug, a broken test, an environment problem, or bad test data?</p>
           <p>This agent does that sorting automatically. Upload the execution report and it returns a
-             short list of explained root causes instead of a long list of failures, with a drafted
-             defect report for anything that turns out to be a genuine product bug.</p>
+             short list of explained root causes instead of a long list of failures, each one traced back
+             to its exact root-cause step, cross-checked against Avo's own documentation, and backed by
+             a drafted defect report for anything that turns out to be a genuine product bug.</p>
         </div>
 
         <div class="abcard">
@@ -266,12 +268,39 @@
             <li>Repeated targets failing across many groups</li>
             <li>Self-heal masking silent element repository drift</li>
             <li>Steps blocked and test cases never executed</li>
+            <li>Contrast signals — the same step passing elsewhere with different input</li>
             <li>Deliberate negative tests that shouldn't be filed as bugs</li>
           </ul>
         </div>
 
         <div class="abcard">
-          <div class="abi c5"><svg viewBox="0 0 24 24"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
+          <div class="abi c6"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/></svg></div>
+          <h3>Documentation, grounded</h3>
+          <p>Every error is checked against a curated catalog of Avo's own Generic and Web action
+             error references before anything else — an instant, accurate match with no network call.
+             Anything not covered there falls back to a live lookup against Avo's documentation site
+             itself. The Error Logs tab shows exactly how much of a run is covered.</p>
+        </div>
+
+        <div class="abcard">
+          <div class="abi c2"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>
+          <h3>Built for trust</h3>
+          <p>Every verdict can be rated 👍/👎, rolling up into a visible accuracy score across all
+             runs. Recurring findings can be marked as already-tracked so they stop surfacing as fresh
+             noise. Each run is automatically compared against the last one saved — new failures,
+             resolved ones, and unchanged ones, at a glance.</p>
+        </div>
+
+        <div class="abcard">
+          <div class="abi c5"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 12-4-4m4 4 4-4M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></svg></div>
+          <h3>Share it</h3>
+          <p>A one-click export turns the full analysis — stats, findings, reasoning, and suggested
+             defects — into a formatted PDF report, ready to hand to anyone who wasn't in the room when
+             the tests ran.</p>
+        </div>
+
+        <div class="abcard">
+          <div class="abi c3"><svg viewBox="0 0 24 24"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
           <h3>Built with</h3>
           <ul>
             <li>Java 17 and Spring Boot</li>
@@ -286,6 +315,8 @@
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

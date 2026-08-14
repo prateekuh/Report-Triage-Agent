@@ -5,6 +5,9 @@ const MAX = 25 * 1024 * 1024, JSONMAX = 20;
 let files = [], runs = [], triage = null, busy = false, analysed = false;
 let rawHidden = new Set();
 let docsMatchedTexts = new Set();
+let clusterHidden = { cat: new Set(), conf: new Set() };
+let parseProblems = [];
+let knownIssues = {};
 
 const ICO = {
   fail: 'M12 8v5m0 3h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
@@ -126,6 +129,8 @@ function reset() {
   files = []; runs = []; triage = null; busy = false; analysed = false;
   rawHidden.clear();
   docsMatchedTexts = new Set();
+  parseProblems = [];
+  document.getElementById('roiBanner').innerHTML = '';
   document.querySelectorAll('.lgbtn').forEach(b => b.classList.remove('off'));
   drawChips();
   ['res', 'raw', 'errors', 'about'].forEach(id => document.getElementById(id).classList.add('hide'));
@@ -200,6 +205,7 @@ async function run() {
   } catch (e) { toast('Upload failed: ' + e.message); busy = false; drawChips(); return; }
 
   (p.problems || []).forEach(x => toast(x));
+  parseProblems = p.problems || [];
   runs = p.runs || [];
   if (!runs.length) {
     toast('None of the selected files are readable execution reports.');
@@ -276,7 +282,7 @@ async function loadSaved() {
    ============================================================ */
 function steps() {
   const o = [];
-  runs.forEach(r => r.steps.forEach(s => o.push({ r, s, key: r.source + '#' + s.index })));
+  runs.forEach(r => r.steps.forEach(s => o.push({ r, s, key: r.source + '::' + r.testCase + '#' + s.index })));
   return o;
 }
 
@@ -289,6 +295,63 @@ function tile(v, l, sub, path, tone) {
 
 function row(k, v) {
   return '<div class="r"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>';
+}
+
+function roiBannerHtml(f, cl) {
+  const failed = f.failedSteps || 0;
+  if (!failed) return '';
+  const perFailureMin = 4, perFindingMin = 1.5;
+  const savedMin = Math.max(0, Math.round(failed * perFailureMin - cl.length * perFindingMin));
+  if (!savedMin) return '';
+  const weeklyHours = Math.round(savedMin * 7 / 60 * 10) / 10;
+  return '<div class="roiban">'
+    + '<div class="roiico"><svg viewBox="0 0 24 24"><path d="M12 2v6m0 8v6M2 12h6m8 0h6M6.3 6.3l4.2 4.2m3 3 4.2 4.2m0-11.4-4.2 4.2m-3 3-4.2 4.2"/></svg></div>'
+    + '<div class="roitext">'
+    +   '<div class="roimain">' + failed + ' failures condensed into ' + cl.length
+    +     ' finding' + (cl.length === 1 ? '' : 's') + ' \u2014 an estimated <b>~' + savedMin
+    +     ' minutes</b> of manual triage saved this run</div>'
+    +   '<div class="roisub">~' + weeklyHours + ' hrs/week if this analysis runs nightly \u00b7 '
+    +     'estimate based on ~' + perFailureMin + ' min to manually triage a failure vs ~' + perFindingMin
+    +     ' min to review an agent finding</div>'
+    + '</div></div>';
+}
+
+function accuracyTile() {
+  return '<div class="st" id="accTile">'
+    + '<div class="sthead"><div class="sti c4"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>'
+    + '<span class="l">Agent accuracy</span></div>'
+    + '<b id="accVal">\u2013</b><span class="s" id="accSub">No feedback yet</span></div>';
+}
+
+function updateAccuracyTile() {
+  fetch('/api/feedback/stats').then(r => r.json()).then(d => {
+    const val = document.getElementById('accVal'), sub = document.getElementById('accSub');
+    if (!val || !sub) return;
+    if (!d.total || d.accuracyPct < 0) { val.textContent = '\u2013'; sub.textContent = 'No feedback yet'; return; }
+    val.textContent = d.accuracyPct + '%';
+    sub.textContent = 'From ' + d.total + ' verdict' + (d.total === 1 ? '' : 's') + ' rated';
+  }).catch(() => {});
+}
+
+function submitFeedback(i, vote) {
+  const card = document.getElementById('clustercard' + i);
+  const up = document.getElementById('fbup' + i), down = document.getElementById('fbdown' + i);
+  if (!card || !up || !down) return;
+  up.classList.toggle('act', vote === 'up');
+  down.classList.toggle('act', vote === 'down');
+  up.disabled = true; down.disabled = true;
+
+  fetch('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      signature: card.dataset.sig, vote,
+      category: card.dataset.cat, confidence: card.dataset.conf
+    })
+  })
+    .then(r => r.json())
+    .then(d => { if (d.ok) updateAccuracyTile(); })
+    .catch(() => toast('Could not save feedback.'));
 }
 
 function docsTile() {
@@ -345,8 +408,10 @@ function quickStats() {
     + tile('\u2013', 'Real bugs', 'Product defects found', ICO.bug, 'c1')
     + tile((p ? Math.round(h * 100 / p) : 0) + '%', 'Via self-heal', 'Passed on an alternative locator', ICO.heal, 'c4')
     + tile('\u2013', 'Minutes lost', 'Execution time on failures', ICO.time, 'c5')
-    + docsTile();
+    + docsTile()
+    + accuracyTile();
   updateDocsCoverage();
+  updateAccuracyTile();
 
   const r0 = runs[0] || {};
   document.getElementById('kv').innerHTML =
@@ -381,8 +446,154 @@ function note(cls, icon, title, body) {
        + '<div><b>' + title + '</b><div class="body">' + esc(body) + '</div></div></div>';
 }
 
+function distinguishLabels(rawList) {
+  const list = rawList.map(s => s || '');
+  if (!list.length) return [];
+
+  function tokens(s) { return s.match(/[A-Za-z]+[-_]\d{2,}/g) || []; }
+  const tokenLists = list.map(tokens);
+  const maxTokens = Math.max(0, ...tokenLists.map(t => t.length));
+  let best = null, bestUnique = 0;
+  for (let pos = 0; pos < maxTokens; pos++) {
+    const candidate = tokenLists.map(t => t[pos] || null);
+    if (candidate.some(v => v === null)) continue;
+    const uniq = new Set(candidate).size;
+    if (uniq > bestUnique) { best = candidate; bestUnique = uniq; }
+  }
+  if (best && bestUnique === list.length) return best;
+
+  let prefix = list[0];
+  for (let i = 1; i < list.length; i++) {
+    while (prefix && !list[i].startsWith(prefix)) prefix = prefix.slice(0, -1);
+  }
+  let cut = prefix.length;
+  while (cut > 0 && !/[\s\-_]/.test(prefix[cut - 1])) cut--;
+
+  const labelFor = {}, countFor = {};
+  return list.map(raw => {
+    if (labelFor[raw] !== undefined) return labelFor[raw];
+    let rem = raw.slice(cut).trim();
+    if (!rem) rem = raw;
+    let label = rem.length > 13 ? rem.slice(0, 12) + '\u2026' : rem;
+    if (countFor[label] !== undefined) { countFor[label]++; label = label + ' #' + countFor[label]; }
+    else countFor[label] = 1;
+    labelFor[raw] = label;
+    return label;
+  });
+}
+
+function pickDifferentiatingField(items) {
+  const fields = ['testCase', 'group', 'step'];
+  for (const f of fields) {
+    const vals = items.map(it => it[f] || '');
+    if (new Set(vals).size > 1) return vals;
+  }
+  return items.map((_, i) => '#' + (i + 1));
+}
+
+function errSignature(error) {
+  if (!error) return '';
+  let s = error.toLowerCase();
+  s = s.replace(/'[^']*'/g, "'X'");
+  s = s.replace(/\d+/g, 'N');
+  s = s.replace(/\s+/g, ' ');
+  return s.trim();
+}
+
+function loadKnownIssues() {
+  return fetch('/api/known-issues').then(r => r.json()).then(list => {
+    knownIssues = {};
+    (list || []).forEach(k => { knownIssues[k.signature] = k; });
+  }).catch(() => { knownIssues = {}; });
+}
+
+function markKnownIssue(i, sig, title) {
+  const note = prompt('Reference for this known issue (e.g. a JIRA ticket ID):', '');
+  if (note === null) return;
+  fetch('/api/known-issues', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ signature: sig, note: note, title: title })
+  })
+    .then(r => r.json())
+    .then(d => { if (d.ok) { knownIssues[sig] = { signature: sig, note, title }; refreshKnownBadge(i, sig); } })
+    .catch(() => toast('Could not save known issue.'));
+}
+
+function unmarkKnownIssue(i, sig) {
+  fetch('/api/known-issues?signature=' + encodeURIComponent(sig), { method: 'DELETE' })
+    .then(r => r.json())
+    .then(d => { if (d.ok) { delete knownIssues[sig]; refreshKnownBadge(i, sig); } })
+    .catch(() => toast('Could not remove known issue.'));
+}
+
+function refreshKnownBadge(i, sig) {
+  const el = document.getElementById('knownwrap' + i);
+  if (!el) return;
+  const k = knownIssues[sig];
+  el.innerHTML = k
+    ? '<span class="knownbadge">\u2691 Known issue' + (k.note ? ': ' + esc(k.note) : '') + '</span>'
+      + '<button class="btn s" data-sig="' + esc(sig) + '" onclick="unmarkKnownIssue(' + i + ',this.dataset.sig)">Unmark</button>'
+    : '<button class="btn s" data-sig="' + esc(sig) + '" data-title="' + esc(el.dataset.title || '') + '" '
+      + 'onclick="markKnownIssue(' + i + ',this.dataset.sig,this.dataset.title)">Mark as known issue</button>';
+}
+
+function toggleMoreLinked(i) {
+  const wrap = document.getElementById('morewrap' + i);
+  const btn = document.getElementById('morebtn' + i);
+  if (!wrap || !btn) return;
+  const opening = wrap.classList.contains('hide');
+  wrap.classList.toggle('hide');
+  if (opening) {
+    const n = wrap.querySelectorAll('.rcbadge').length;
+    btn.dataset.count = n;
+    btn.textContent = 'Show fewer';
+  } else {
+    btn.textContent = '+' + (btn.dataset.count || '') + ' more';
+  }
+}
+
+function toggleSimplify(i) {
+  const card = document.getElementById('clustercard' + i);
+  const btn = document.getElementById('simplebtn' + i);
+  const tech = document.getElementById('techtxt' + i);
+  const simple = document.getElementById('simpletxt' + i);
+  if (!card || !btn || !tech || !simple) return;
+
+  if (!simple.classList.contains('hide')) {
+    simple.classList.add('hide');
+    tech.classList.remove('hide');
+    btn.classList.remove('act');
+    return;
+  }
+
+  tech.classList.add('hide');
+  simple.classList.remove('hide');
+  btn.classList.add('act');
+
+  if (simple.dataset.loaded === '1') return;
+
+  simple.textContent = 'Simplifying\u2026';
+  fetch('/api/simplify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      reasoning: card.dataset.reasoning,
+      recommendedAction: card.dataset.action,
+      category: card.dataset.cat
+    })
+  })
+    .then(r => r.json())
+    .then(d => {
+      simple.textContent = d.ok ? d.simplified : ('Could not simplify: ' + (d.error || 'unknown error'));
+      simple.dataset.loaded = '1';
+    })
+    .catch(e => { simple.textContent = 'Could not reach the server: ' + e.message; });
+}
+
 function paint(t) {
   const cl = t.clusters || [], f = t.facts || {};
+  loadKnownIssues();
   const bugs = cl.filter(c => c.category === 'APP_BUG').length;
 
   document.getElementById('stats').innerHTML =
@@ -392,8 +603,11 @@ function paint(t) {
     + tile(bugs, 'Real bugs', 'Product defects found', ICO.bug, 'c1')
     + tile((f.selfHealPercentOfPasses || 0) + '%', 'Via self-heal', 'Passed on an alternative locator', ICO.heal, 'c4')
     + tile(f.minutesLostOnFailures || 0, 'Minutes lost', 'Execution time on failures', ICO.time, 'c5')
-    + docsTile();
+    + docsTile()
+    + accuracyTile();
   updateDocsCoverage();
+  updateAccuracyTile();
+  document.getElementById('roiBanner').innerHTML = roiBannerHtml(f, cl);
 
   let n = '';
   if (t.headline) n += note('', ICO.bulb, 'Headline', t.headline);
@@ -402,6 +616,14 @@ function paint(t) {
   if (t.blockedNote) n += note('i', ICO.block, 'Blocked work', t.blockedNote);
   if (t.selfHealNote) n += note('w', ICO.heal, 'Self-heal', t.selfHealNote);
   if (t.earlyAbortAdvice) n += note('i', ICO.time, 'Early abort', t.earlyAbortAdvice);
+  if (parseProblems.length) n += note('w', ICO.fail, 'Parser confidence',
+    parseProblems.join(' ') + ' Data from these steps may be incomplete in the analysis above.');
+  if (t.runDiff && t.runDiff.hasPrevious) {
+    const rd = t.runDiff;
+    n += note('i', ICO.root, 'Since your last run',
+      rd.newCount + ' new failure' + (rd.newCount === 1 ? '' : 's') + ', '
+      + rd.resolvedCount + ' resolved, ' + rd.unchangedCount + ' unchanged.');
+  }
   document.getElementById('notes').innerHTML = n;
 
   const box = document.getElementById('clusters');
@@ -417,15 +639,37 @@ function paint(t) {
     return;
   }
 
+  clusterHidden = { cat: new Set(), conf: new Set() };
+
   box.innerHTML = '<div class="hdr"><h2>'
                 + '<svg class="hdri" viewBox="0 0 24 24"><path d="' + ICO.root + '"/></svg>'
                 + 'Root causes <em>' + cl.length + ' identified</em></h2>'
+                + '<div style="display:flex;gap:8px">'
                 + '<button class="btn s" onclick="copySummary(this)">'
                 + '<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9"><path d="' + ICO.copy + '"/></svg>'
-                + 'Copy summary</button></div>';
+                + 'Copy summary</button>'
+                + '<button class="btn s" data-tip="Download a formatted PDF with the run stats, all findings and recommended actions" onclick="exportSummaryPdf()">'
+                + '<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20V4m-5 5 5-5 5 5"/></svg>'
+                + 'Export summary</button></div></div>'
+                + '<div class="clfilter">'
+                +   '<div class="clfgroup"><span class="clflabel">Category</span>'
+                +     ['APP_BUG', 'TEST_ISSUE', 'ENVIRONMENT', 'TEST_DATA'].map(v =>
+                        '<button class="lgbtn" data-status="' + v + '" onclick="toggleClusterFilter(\'cat\',\'' + v + '\')">'
+                        + v.replace('_', ' ') + '</button>').join('')
+                +   '</div>'
+                +   '<div class="clfgroup"><span class="clflabel">Confidence</span>'
+                +     ['HIGH', 'MEDIUM', 'LOW'].map(v =>
+                        '<button class="lgbtn" data-status="' + v + '" onclick="toggleClusterFilter(\'conf\',\'' + v + '\')">'
+                        + v.charAt(0) + v.slice(1).toLowerCase() + '</button>').join('')
+                +   '</div>'
+                +   '<div class="clfgroup"><span class="clflabel">Test case</span>'
+                +     '<select id="clTestCaseFilter" onchange="applyClusterFilter()"><option value="">All test cases</option></select>'
+                +   '</div>'
+                + '</div>';
 
   const by = {};
   (t.candidates || []).forEach(c => by[c.candidateId] = c);
+  const allTestCases = new Set();
 
   cl.forEach((c, i) => {
     const memberSteps = [];
@@ -437,8 +681,13 @@ function paint(t) {
     const rootStep = resolveRoot(memberSteps, c.rootCauseStep);
     const linked = memberSteps.filter(s => !rootStep || s.stepKey !== rootStep.stepKey);
     const cat = c.category || '';
+    const tcs = [...new Set(memberSteps.map(s => s.testCase).filter(Boolean))];
+    tcs.forEach(tc => allTestCases.add(tc));
     const el = document.createElement('div');
     el.className = 'card ' + cat;
+    el.dataset.cat = cat;
+    el.dataset.conf = c.confidence || '';
+    el.dataset.tcs = tcs.join('\u0001');
     el.innerHTML =
         '<div class="ctop">'
       +   '<div class="cico ' + cat + '"><svg viewBox="0 0 24 24"><path d="'
@@ -460,21 +709,89 @@ function paint(t) {
             + 'Explain via docs</button>'
           : '')
       + (linked.length
-          ? '<div class="lb">Linked steps <span class="lbsub">(' + linked.length
-            + ' \u2014 cascading, not separate issues)</span></div><div class="bdg">'
-            + linked.map(s => '<span class="rcbadge linked">' + esc(s.step || '') + '</span>').join('')
-            + '</div>'
+          ? (() => {
+              const linkedLabels = distinguishLabels(pickDifferentiatingField(linked));
+              const CAP = 12;
+              const badgeHtml = (s, li) => '<span class="rcbadge linked" title="' + esc(s.testCase || '') + '">'
+                + esc(linkedLabels[li]) + '</span>';
+              const shownBadges = linked.slice(0, CAP).map(badgeHtml).join('');
+              const restCount = linked.length - CAP;
+              const restBadges = restCount > 0
+                ? linked.slice(CAP).map((s, ri) => badgeHtml(s, ri + CAP)).join('') : '';
+              const moreBtn = restCount > 0
+                ? '<button class="rcbadge more" id="morebtn' + i + '" onclick="toggleMoreLinked(' + i + ')">+'
+                  + restCount + ' more</button><span class="hide" id="morewrap' + i + '">' + restBadges + '</span>'
+                : '';
+              return '<div class="lb">Linked steps <span class="lbsub">(' + linked.length
+                + ' \u2014 cascading, not separate issues)</span></div><div class="bdg">'
+                + shownBadges + moreBtn
+                + '</div>';
+            })()
           : '')
-      + '<div class="lb">Why the agent thinks so</div><div class="tx">' + esc(c.reasoning || '') + '</div>'
-      + '<div class="lb">Recommended action</div><div class="tx">' + esc(c.recommendedAction || '') + '</div>'
+      + '<div class="lb">Why the agent thinks so'
+      +   '<button class="simplifybtn" onclick="toggleSimplify(' + i + ')" id="simplebtn' + i + '">'
+      +     '<svg viewBox="0 0 24 24" style="width:11px;height:11px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:2">'
+      +     '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>'
+      +     'Simplify</button></div>'
+      + '<div id="techtxt' + i + '">'
+      +   '<div class="tx">' + esc(c.reasoning || '') + '</div>'
+      +   '<div class="lb">Recommended action</div><div class="tx">' + esc(c.recommendedAction || '') + '</div>'
+      + '</div>'
+      + '<div class="tx simpletxt hide" id="simpletxt' + i + '"></div>'
+      + '<div class="lb">Tracking</div>'
+      + '<div class="knownwrap" id="knownwrap' + i + '" data-title="' + esc(c.title || '') + '"></div>'
+      + '<div class="fbwrap">'
+      +   '<span class="fblabel">Was this right?</span>'
+      +   '<button class="fbbtn" id="fbup' + i + '" onclick="submitFeedback(' + i + ',\'up\')" title="Correct">\u{1F44D}</button>'
+      +   '<button class="fbbtn" id="fbdown' + i + '" onclick="submitFeedback(' + i + ',\'down\')" title="Wrong">\u{1F44E}</button>'
+      + '</div>'
       + (c.jiraDraft && c.jiraDraft.title
           ? '<div class="jira"><h4><svg viewBox="0 0 24 24"><path d="' + ICO.bug + '"/></svg>'
             + esc(c.jiraDraft.title) + '</h4>'
             + '<div class="tx">' + esc(c.jiraDraft.description || '') + '</div>'
             + '<button class="btn s" style="margin-top:12px" onclick="cp(' + i + ',this)">Copy ticket</button></div>'
           : '');
+    el.id = 'clustercard' + i;
+    el.dataset.reasoning = c.reasoning || '';
+    el.dataset.action = c.recommendedAction || '';
+    el.dataset.sig = errSignature((rootStep && rootStep.error) || c.rootCauseStep || c.title || '');
     box.appendChild(el);
-    setTimeout(() => { el.classList.add('in'); markSteps(rootStep, memberSteps); }, 260 + i * 400);
+    setTimeout(() => {
+      el.classList.add('in');
+      markSteps(rootStep, memberSteps);
+      refreshKnownBadge(i, el.dataset.sig);
+    }, 260 + i * 400);
+  });
+
+  const tcSel = document.getElementById('clTestCaseFilter');
+  if (tcSel) {
+    [...allTestCases].sort().forEach(tc => {
+      const o = document.createElement('option');
+      o.value = tc; o.textContent = tc.length > 60 ? tc.slice(0, 57) + '...' : tc;
+      tcSel.appendChild(o);
+    });
+  }
+}
+
+function toggleClusterFilter(dim, val) {
+  const set = clusterHidden[dim];
+  if (set.has(val)) set.delete(val); else set.add(val);
+  const box = document.getElementById('clusters');
+  const btn = box.querySelector('.clfgroup .lgbtn[data-status="' + val + '"][onclick*="' + dim + '"]');
+  if (btn) btn.classList.toggle('off', set.has(val));
+  applyClusterFilter();
+}
+
+function applyClusterFilter() {
+  const box = document.getElementById('clusters');
+  const tcSel = document.getElementById('clTestCaseFilter');
+  const tcVal = tcSel ? tcSel.value : '';
+  box.querySelectorAll('.card').forEach(el => {
+    const catHidden = clusterHidden.cat.has(el.dataset.cat);
+    const confHidden = clusterHidden.conf.has(el.dataset.conf);
+    const tcs = (el.dataset.tcs || '').split('\u0001');
+    const tcHidden = tcVal && !tcs.includes(tcVal);
+    el.classList.toggle('fhide', catHidden || confHidden || tcHidden);
   });
 }
 
@@ -497,7 +814,7 @@ function drawRaw() {
     r.steps.forEach(s => {
       const cls = (s.status === 'FAIL' || s.status === 'TERMINATE') ? 'f'
                 : (s.status === 'SKIPPED' ? 'sk' : '');
-      h += '<tr class="row ' + cls + '" data-k="' + esc(r.source + '#' + s.index) + '">'
+      h += '<tr class="row ' + cls + '" data-k="' + esc(r.source + '::' + r.testCase + '#' + s.index) + '">'
          + cell(s.group) + cell(s.stepLabel) + cell(s.keyword)
          + '<td><span class="sx ' + s.status + '">' + s.status + '</span></td>'
          + cell(s.description) + cell(s.error) + '</tr>';
@@ -684,6 +1001,240 @@ function slim() {
 /* ============================================================
    CLIPBOARD
    ============================================================ */
+function exportSummaryPdf() {
+  if (!window.jspdf) { toast('PDF library did not load - check your internet connection.'); return; }
+  if (!triage) { toast('Nothing to export yet.'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pw = 595.28, ph = 841.89, mx = 44, mw = pw - mx * 2;
+  let y = 0;
+
+  const C = {
+    ink: [18, 18, 31], mid: [90, 90, 112], dim: [148, 148, 168], white: [255, 255, 255],
+    ac: [91, 63, 212], acD: [74, 50, 184], acL: [242, 239, 254],
+    bad: [196, 43, 43], badL: [254, 237, 237],
+    warn: [150, 102, 10], warnL: [254, 246, 228],
+    info: [21, 96, 168], infoL: [234, 243, 252],
+    vio: [109, 59, 189], vioL: [245, 238, 255],
+    ok: [14, 138, 82], okL: [231, 247, 239],
+    line: [236, 236, 243]
+  };
+  const CAT = {
+    APP_BUG: { bg: C.badL, fg: C.bad }, TEST_ISSUE: { bg: C.warnL, fg: C.warn },
+    ENVIRONMENT: { bg: C.infoL, fg: C.info }, TEST_DATA: { bg: C.vioL, fg: C.vio }
+  };
+
+  function checkPage(need) { if (y + need > ph - 56) { doc.addPage(); y = 44; } }
+  function heading(text) {
+    checkPage(30);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...C.ink);
+    doc.text(text, mx, y); y += 8;
+    doc.setDrawColor(...C.line); doc.setLineWidth(1);
+    doc.line(mx, y, mx + mw, y); y += 18;
+  }
+  function label(text, w) {
+    checkPage(16);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...C.dim);
+    doc.text(text.toUpperCase(), mx + (w || 0), y); y += 12;
+  }
+  function para(text, size, color, indent, font) {
+    if (!text) return;
+    const ind = indent || 0;
+    doc.setFont(font || 'helvetica', 'normal'); doc.setFontSize(size || 10); doc.setTextColor(...(color || C.mid));
+    doc.splitTextToSize(text, mw - ind).forEach(line => {
+      checkPage(size ? size * 1.5 : 14); doc.text(line, mx + ind, y); y += (size || 10) * 1.4;
+    });
+    y += 6;
+  }
+  function badge(text, colors, x) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+    const w = doc.getTextWidth(text) + 16;
+    doc.setFillColor(...colors.bg);
+    doc.roundedRect(x, y - 9, w, 15, 7.5, 7.5, 'F');
+    doc.setTextColor(...colors.fg);
+    doc.text(text, x + 8, y + 1);
+    return x + w + 8;
+  }
+  function statCard(x, sy, w, h, value, lbl, colors) {
+    doc.setFillColor(...colors.bg);
+    doc.roundedRect(x, sy, w, h, 7, 7, 'F');
+    doc.setFillColor(...colors.fg);
+    doc.roundedRect(x, sy, 4, h, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(19); doc.setTextColor(...C.ink);
+    doc.text(String(value), x + 16, sy + 30);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); doc.setTextColor(...C.mid);
+    doc.text(lbl, x + 16, sy + 43);
+  }
+
+  const f = triage.facts || {}, cl = triage.clusters || [];
+  const bugs = cl.filter(c => c.category === 'APP_BUG').length;
+  const now = new Date();
+  const r0 = runs[0] || {};
+
+  // ---- Header band ----
+  doc.setFillColor(...C.ac);
+  doc.rect(0, 0, pw, 78, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(...C.white);
+  doc.text('Failure Triage Summary', mx, 36);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(225, 220, 250);
+  doc.text(runs.length + ' test case' + (runs.length === 1 ? '' : 's')
+    + (r0.project ? '  \u00b7  ' + r0.project : '') + (r0.browser ? '  \u00b7  ' + r0.browser : ''), mx, 54);
+  doc.text('Generated ' + now.toLocaleString(), mx, 68);
+  y = 106;
+
+  // ---- At a glance: colored stat cards ----
+  label('At a glance');
+  y += 4;
+  const cardW = (mw - 24) / 3, cardH = 56, gap = 12;
+  const stats = [
+    [f.failedSteps || 0, 'Failed steps', CAT.APP_BUG],
+    [f.skippedSteps || 0, 'Skipped steps', CAT.TEST_ISSUE],
+    [cl.length, 'Root causes', { bg: C.acL, fg: C.ac }],
+    [bugs, 'Real bugs', CAT.APP_BUG],
+    [(f.selfHealPercentOfPasses || 0) + '%', 'Via self-heal', { bg: C.okL, fg: C.ok }],
+    [f.minutesLostOnFailures || 0, 'Minutes lost', CAT.ENVIRONMENT]
+  ];
+  checkPage(cardH * 2 + gap + 10);
+  stats.forEach((s, idx) => {
+    const cx = mx + (idx % 3) * (cardW + gap);
+    const cy = y + Math.floor(idx / 3) * (cardH + gap);
+    statCard(cx, cy, cardW, cardH, s[0], s[1], s[2]);
+  });
+  y += cardH * 2 + gap + 22;
+
+  // ---- Headline callout ----
+  if (triage.headline) {
+    checkPage(50);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+    const lines = doc.splitTextToSize(triage.headline, mw - 24);
+    const boxH = lines.length * 15 + 16;
+    doc.setFillColor(...C.acL);
+    doc.roundedRect(mx, y, mw, boxH, 8, 8, 'F');
+    doc.setTextColor(...C.acD);
+    lines.forEach((line, i) => doc.text(line, mx + 14, y + 20 + i * 15));
+    y += boxH + 16;
+  }
+
+  if (triage.summary) { label('Summary'); para(triage.summary, 10, C.mid); }
+
+  // ---- Notes ----
+  function noteBox(title, text, colors) {
+    if (!text) return;
+    checkPage(40);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+    const lines = doc.splitTextToSize(text, mw - 24);
+    const boxH = lines.length * 13.5 + 26;
+    checkPage(boxH + 8);
+    doc.setFillColor(...colors.bg);
+    doc.roundedRect(mx, y, mw, boxH, 7, 7, 'F');
+    doc.setFillColor(...colors.fg);
+    doc.roundedRect(mx, y, 4, boxH, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...colors.fg);
+    doc.text(title.toUpperCase(), mx + 14, y + 15);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...C.mid);
+    lines.forEach((line, i) => doc.text(line, mx + 14, y + 30 + i * 13.5));
+    y += boxH + 10;
+  }
+  noteBox('Self-heal', triage.selfHealNote, { bg: C.warnL, fg: C.warn });
+  noteBox('Blocked work', triage.blockedNote, { bg: C.infoL, fg: C.info });
+  noteBox('Run blocker', triage.runBlockerNote, { bg: C.badL, fg: C.bad });
+  if (triage.runDiff && triage.runDiff.hasPrevious) {
+    const rd = triage.runDiff;
+    noteBox('Since last run', rd.newCount + ' new failure' + (rd.newCount === 1 ? '' : 's') + ', '
+      + rd.resolvedCount + ' resolved, ' + rd.unchangedCount + ' unchanged.', { bg: C.acL, fg: C.ac });
+  }
+  y += 8;
+
+  // ---- Summary table ----
+  if (cl.length) {
+    checkPage(40);
+    heading('Root causes at a glance');
+    doc.autoTable({
+      startY: y,
+      margin: { left: mx, right: mx },
+      head: [['#', 'Finding', 'Category', 'Confidence', 'Steps']],
+      body: cl.map((c, i) => [String(i + 1), c.title || '', (c.category || '').replace('_', ' '),
+        c.confidence || '', String((c.candidateIds || []).length)]),
+      theme: 'grid',
+      styles: { font: 'helvetica', fontSize: 8.5, textColor: C.mid, lineColor: C.line, lineWidth: 0.75, cellPadding: 6 },
+      headStyles: { fillColor: C.ac, textColor: C.white, fontStyle: 'bold', fontSize: 8.5 },
+      columnStyles: { 0: { cellWidth: 22, halign: 'center' }, 1: { cellWidth: 260 },
+        2: { cellWidth: 100 }, 3: { cellWidth: 75 }, 4: { cellWidth: 46, halign: 'center' } },
+      didParseCell: function (data) {
+        if (data.section !== 'body') return;
+        const c = cl[data.row.index];
+        if (data.column.index === 2) {
+          const cc = CAT[c.category] || { bg: C.line, fg: C.dim };
+          data.cell.styles.fillColor = cc.bg; data.cell.styles.textColor = cc.fg; data.cell.styles.fontStyle = 'bold';
+        }
+        if (data.column.index === 1) data.cell.styles.textColor = C.ink;
+      }
+    });
+    y = doc.lastAutoTable.finalY + 26;
+  }
+
+  // ---- Detailed sections ----
+  if (cl.length) {
+    heading('Detailed findings');
+    cl.forEach((c, i) => {
+      checkPage(90);
+      const pageBefore = doc.internal.getNumberOfPages();
+      const startY = y;
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(...C.ink);
+      doc.splitTextToSize((i + 1) + '. ' + (c.title || 'Root cause'), mw - 14).forEach(line => {
+        checkPage(16); doc.text(line, mx + 14, y); y += 15;
+      });
+      y += 3;
+
+      let bx = mx + 14;
+      const cc = CAT[c.category] || { bg: C.line, fg: C.dim };
+      bx = badge((c.category || '').replace('_', ' '), cc, bx);
+      badge((c.confidence || '') + ' confidence', { bg: C.line, fg: C.mid }, bx);
+      y += 18;
+
+      if (c.rootCauseStep) { label('Root cause step', 14); para(c.rootCauseStep, 8.5, C.ink, 14, 'courier'); }
+      label('Reasoning', 14); para(c.reasoning || '', 9.5, C.mid, 14);
+      label('Recommended action', 14); para(c.recommendedAction || '', 9.5, C.mid, 14);
+      if (c.jiraDraft && c.jiraDraft.title) {
+        checkPage(40);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...C.dim);
+        doc.text('SUGGESTED DEFECT', mx + 14, y); y += 13;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...C.bad);
+        doc.splitTextToSize(c.jiraDraft.title, mw - 28).forEach(line => {
+          checkPage(14); doc.text(line, mx + 14, y); y += 12.5;
+        });
+        y += 2;
+        para(c.jiraDraft.description || '', 8.5, C.mid, 14);
+      }
+      y += 8;
+
+      const pageAfter = doc.internal.getNumberOfPages();
+      if (pageAfter === pageBefore) {
+        doc.setFillColor(...cc.fg);
+        doc.roundedRect(mx, startY - 14, 3, y - startY - 4, 1.5, 1.5, 'F');
+      }
+      checkPage(4);
+      doc.setDrawColor(...C.line); doc.setLineWidth(0.75);
+      doc.line(mx, y, mx + mw, y); y += 18;
+    });
+  } else {
+    heading('Root causes'); para('No root causes identified in this run.', 10, C.mid);
+  }
+
+  // ---- Footer on every page ----
+  const pages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= pages; p++) {
+    doc.setPage(p);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...C.dim);
+    doc.text('Failure Triage Agent \u2014 generated ' + now.toLocaleDateString(), mx, ph - 28);
+    doc.text('Page ' + p + ' of ' + pages, pw - mx, ph - 28, { align: 'right' });
+  }
+
+  doc.save('failure-triage-summary-' + now.toISOString().slice(0, 10) + '.pdf');
+}
+
 function copySummary(btn) {
   if (!triage) return;
   const f = triage.facts || {}, cl = triage.clusters || [];

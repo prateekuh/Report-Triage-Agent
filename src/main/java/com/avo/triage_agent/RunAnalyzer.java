@@ -22,7 +22,7 @@ public class RunAnalyzer {
     private static final Set<String> BLOCKER = Set.of("navigatetourl", "openbrowser");
 
     private record Fail(CanonicalRun run, CanonicalStep step) {
-        String key() { return run.source + "#" + step.index; }
+        String key() { return run.source + "::" + run.testCase + "#" + step.index; }
     }
 
     public ObjectNode analyse(List<CanonicalRun> runs) {
@@ -242,7 +242,7 @@ public class RunAnalyzer {
             for (CanonicalStep s : r.steps) {
                 if (s.isFailure()) {
                     if (owner != null && count > 0) blocked.merge(owner, count, Integer::sum);
-                    owner = r.source + "#" + s.index;
+                    owner = r.source + "::" + r.testCase + "#" + s.index;
                     count = 0;
                 } else if (s.isSkipped() && owner != null) {
                     count++;

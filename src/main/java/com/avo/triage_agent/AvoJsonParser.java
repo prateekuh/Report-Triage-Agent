@@ -56,7 +56,7 @@ public class AvoJsonParser {
             run.browser = browser;
             run.executedThrough = executed;
             run.testCase = text(tc, "name");
-            run.overallStatus = normaliseStatus(text(tc, "status"));
+            run.overallStatus = StatusNormalizer.normalise(text(tc, "status"));
             run.startTime = firstNonBlank(text(tc, "startTime"), start);
             run.endTime = firstNonBlank(text(tc, "endTime"), end);
 
@@ -76,7 +76,7 @@ public class AvoJsonParser {
 
     private void readTree(JsonNode nodes, String group, CanonicalRun run, int[] i) {
         for (JsonNode n : nodes) {
-            String status = normaliseStatus(text(n, "status"));
+            String status = StatusNormalizer.normalise(text(n, "status"));
             String label = text(n, "step");
             String desc = text(n, "stepDescription");
             boolean hasChildren = n.path("children").isArray() && n.path("children").size() > 0;
@@ -110,7 +110,7 @@ public class AvoJsonParser {
         run.source = sourceName;
         run.project = text(meta, "project");
         run.testCase = text(meta, "name");
-        run.overallStatus = normaliseStatus(text(meta, "status"));
+        run.overallStatus = StatusNormalizer.normalise(text(meta, "status"));
         run.startTime = text(meta, "startTime");
         run.endTime = text(meta, "endTime");
         run.browser = text(meta, "browser");
@@ -141,7 +141,7 @@ public class AvoJsonParser {
                 currentGroup = groupName(text(row, "stepDescription"));
                 continue;
             }
-            String status = normaliseStatus(text(row, "status"));
+            String status = StatusNormalizer.normalise(text(row, "status"));
             if (status.isBlank()) continue;
             run.steps.add(toStep(row, currentGroup, ++i, run));
         }
@@ -152,7 +152,7 @@ public class AvoJsonParser {
         for (JsonNode g : groups) {
             String name = groupName(text(g, "stepDescription"));
             for (JsonNode child : g.path("children")) {
-                String status = normaliseStatus(text(child, "status"));
+                String status = StatusNormalizer.normalise(text(child, "status"));
                 if (status.isBlank()) continue;
                 run.steps.add(toStep(child, name, ++i, run));
             }
@@ -166,7 +166,7 @@ public class AvoJsonParser {
         s.stepLabel = text(row, "step");
         s.keyword = text(row, "Keyword");
         s.description = Redactor.redact(text(row, "stepDescription"));
-        s.status = normaliseStatus(text(row, "status"));
+        s.status = StatusNormalizer.normalise(text(row, "status"));
 
         String err = firstNonBlank(text(row, "comments"), text(row, "remark"), text(row, "error"));
         s.error = "SKIPPED".equals(s.status) ? "" : err;
@@ -179,16 +179,6 @@ public class AvoJsonParser {
             if (m.find()) run.environment = m.group(1);
         }
         return s;
-    }
-
-    private String normaliseStatus(String raw) {
-        String s = raw == null ? "" : raw.trim().toUpperCase();
-        if (s.isEmpty()) return "";
-        if (s.startsWith("PASS")) return "PASS";
-        if (s.startsWith("FAIL")) return "FAIL";
-        if (s.startsWith("SKIP")) return "SKIPPED";
-        if (s.startsWith("TERMIN")) return "TERMINATE";
-        return "";
     }
 
     private String groupName(String desc) {

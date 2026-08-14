@@ -110,12 +110,7 @@ public class AvoHtmlParser {
     }
 
     private String norm(String s) {
-        String t = s == null ? "" : s.trim().toUpperCase();
-        if (t.startsWith("PASS") || t.startsWith("SUCCESS") || t.startsWith("OK")) return "PASS";
-        if (t.startsWith("FAIL") || t.startsWith("ERROR")) return "FAIL";
-        if (t.startsWith("TERMIN") || t.startsWith("ABORT")) return "TERMINATE";
-        if (t.startsWith("SKIP")) return "SKIPPED";
-        return t.isBlank() ? "" : t;
+        return StatusNormalizer.normalise(s);
     }
 
     private String keyword(String d) {
