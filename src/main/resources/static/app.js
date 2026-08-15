@@ -817,7 +817,7 @@ function drawRaw() {
       h += '<tr class="row ' + cls + '" data-k="' + esc(r.source + '::' + r.testCase + '#' + s.index) + '">'
          + cell(s.group) + cell(s.stepLabel) + cell(s.keyword)
          + '<td><span class="sx ' + s.status + '">' + s.status + '</span></td>'
-         + cell(s.description) + cell(s.error) + '</tr>';
+         + descCell(s.description) + cell(s.error) + '</tr>';
     });
     h += '</tbody>';
   });
@@ -846,6 +846,9 @@ function applyRawFilter() {
 
 function fold(i) { document.getElementById('tb' + i).classList.toggle('open'); }
 function cell(v) { return '<td>' + esc(v || '') + '</td>'; }
+function descCell(v) {
+  return '<td>' + esc(v || '').replace(/\*\*\*REDACTED\*\*\*/g, '<b>***REDACTED***</b>') + '</td>';
+}
 
 /* ============================================================
    ERROR LOGS SECTION
@@ -1001,6 +1004,67 @@ function slim() {
 /* ============================================================
    CLIPBOARD
    ============================================================ */
+function drawPdfIcon(doc, type, cx, cy, s, color) {
+  doc.setDrawColor(...color);
+  doc.setFillColor(...color);
+  doc.setLineWidth(1.3);
+  switch (type) {
+    case 'warning':
+      doc.triangle(cx, cy - s, cx - s * 0.92, cy + s * 0.75, cx + s * 0.92, cy + s * 0.75, 'S');
+      doc.line(cx, cy - s * 0.15, cx, cy + s * 0.3);
+      doc.circle(cx, cy + s * 0.52, 0.9, 'F');
+      break;
+    case 'skip':
+      doc.triangle(cx - s * 0.85, cy - s * 0.65, cx - s * 0.85, cy + s * 0.65, cx - s * 0.05, cy, 'F');
+      doc.triangle(cx + s * 0.1, cy - s * 0.65, cx + s * 0.1, cy + s * 0.65, cx + s * 0.9, cy, 'F');
+      break;
+    case 'star': {
+      const pts = [];
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? s : s * 0.4;
+        const ang = (Math.PI / 4) * i - Math.PI / 2;
+        pts.push([cx + r * Math.cos(ang), cy + r * Math.sin(ang)]);
+      }
+      const segs = [];
+      for (let i = 1; i < pts.length; i++) segs.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]);
+      segs.push([pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]]);
+      doc.lines(segs, pts[0][0], pts[0][1], [1, 1], 'F', true);
+      break;
+    }
+    case 'bug':
+      doc.setLineWidth(1.2);
+      doc.ellipse(cx, cy + s * 0.15, s * 0.5, s * 0.65, 'S');
+      doc.line(cx, cy - s * 0.5, cx, cy + s * 0.8);
+      doc.line(cx - s * 0.15, cy - s * 0.75, cx - s * 0.35, cy - s * 1.0);
+      doc.line(cx + s * 0.15, cy - s * 0.75, cx + s * 0.35, cy - s * 1.0);
+      break;
+    case 'heal':
+      doc.setLineWidth(1.4);
+      doc.circle(cx, cy, s, 'S');
+      doc.lines([[s * 0.34, s * 0.34], [s * 0.62, -s * 0.7]], cx - s * 0.5, cy + s * 0.05, [1, 1], 'S', false);
+      break;
+    case 'clock':
+      doc.setLineWidth(1.3);
+      doc.circle(cx, cy, s, 'S');
+      doc.line(cx, cy, cx, cy - s * 0.62);
+      doc.line(cx, cy, cx + s * 0.42, cy + s * 0.12);
+      break;
+    case 'doc':
+      doc.setLineWidth(1.1);
+      doc.roundedRect(cx - s * 0.55, cy - s * 0.75, s * 1.1, s * 1.5, 1.2, 1.2, 'S');
+      doc.line(cx - s * 0.28, cy - s * 0.3, cx + s * 0.28, cy - s * 0.3);
+      doc.line(cx - s * 0.28, cy, cx + s * 0.28, cy);
+      doc.line(cx - s * 0.28, cy + s * 0.3, cx + s * 0.02, cy + s * 0.3);
+      break;
+    case 'target':
+      doc.setLineWidth(1.1);
+      doc.circle(cx, cy, s, 'S');
+      doc.circle(cx, cy, s * 0.55, 'S');
+      doc.circle(cx, cy, s * 0.16, 'F');
+      break;
+  }
+}
+
 function exportSummaryPdf() {
   if (!window.jspdf) { toast('PDF library did not load - check your internet connection.'); return; }
   if (!triage) { toast('Nothing to export yet.'); return; }
@@ -1026,45 +1090,54 @@ function exportSummaryPdf() {
   };
 
   function checkPage(need) { if (y + need > ph - 56) { doc.addPage(); y = 44; } }
-  function heading(text) {
+  function heading(text, icon) {
     checkPage(30);
+    if (icon) drawPdfIcon(doc, icon, mx + 6, y - 4, 6, C.ac);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...C.ink);
-    doc.text(text, mx, y); y += 8;
+    doc.text(text, mx + (icon ? 20 : 0), y); y += 8;
     doc.setDrawColor(...C.line); doc.setLineWidth(1);
-    doc.line(mx, y, mx + mw, y); y += 18;
+    doc.line(mx, y, mx + mw, y); y += 16;
   }
   function label(text, w) {
     checkPage(16);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...C.dim);
-    doc.text(text.toUpperCase(), mx + (w || 0), y); y += 12;
+    doc.text(text.toUpperCase(), mx + (w || 0), y); y += 11;
   }
   function para(text, size, color, indent, font) {
     if (!text) return;
     const ind = indent || 0;
     doc.setFont(font || 'helvetica', 'normal'); doc.setFontSize(size || 10); doc.setTextColor(...(color || C.mid));
     doc.splitTextToSize(text, mw - ind).forEach(line => {
-      checkPage(size ? size * 1.5 : 14); doc.text(line, mx + ind, y); y += (size || 10) * 1.4;
+      checkPage(size ? size * 1.4 : 13); doc.text(line, mx + ind, y); y += (size || 10) * 1.32;
     });
-    y += 6;
+    y += 5;
   }
   function badge(text, colors, x) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
     const w = doc.getTextWidth(text) + 16;
     doc.setFillColor(...colors.bg);
-    doc.roundedRect(x, y - 9, w, 15, 7.5, 7.5, 'F');
+    doc.roundedRect(x, y - 9, w, 14, 7, 7, 'F');
     doc.setTextColor(...colors.fg);
     doc.text(text, x + 8, y + 1);
     return x + w + 8;
   }
-  function statCard(x, sy, w, h, value, lbl, colors) {
+  function statCard(x, sy, w, h, value, lbl, colors, icon) {
     doc.setFillColor(...colors.bg);
     doc.roundedRect(x, sy, w, h, 7, 7, 'F');
     doc.setFillColor(...colors.fg);
     doc.roundedRect(x, sy, 4, h, 2, 2, 'F');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(19); doc.setTextColor(...C.ink);
-    doc.text(String(value), x + 16, sy + 30);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); doc.setTextColor(...C.mid);
-    doc.text(lbl, x + 16, sy + 43);
+    if (icon) drawPdfIcon(doc, icon, x + w - 18, sy + 17, 7, colors.fg);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...C.ink);
+    doc.text(String(value), x + 14, sy + 28);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...C.mid);
+    doc.text(lbl, x + 14, sy + 40);
+  }
+  function fitText(text, maxWidth) {
+    const s = String(text == null || text === '' ? '\u2014' : text);
+    if (doc.getTextWidth(s) <= maxWidth) return s;
+    let t = s;
+    while (t.length > 1 && doc.getTextWidth(t + '\u2026') > maxWidth) t = t.slice(0, -1);
+    return t + '\u2026';
   }
 
   const f = triage.facts || {}, cl = triage.clusters || [];
@@ -1074,67 +1147,104 @@ function exportSummaryPdf() {
 
   // ---- Header band ----
   doc.setFillColor(...C.ac);
-  doc.rect(0, 0, pw, 78, 'F');
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(...C.white);
-  doc.text('Failure Triage Summary', mx, 36);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(225, 220, 250);
-  doc.text(runs.length + ' test case' + (runs.length === 1 ? '' : 's')
-    + (r0.project ? '  \u00b7  ' + r0.project : '') + (r0.browser ? '  \u00b7  ' + r0.browser : ''), mx, 54);
-  doc.text('Generated ' + now.toLocaleString(), mx, 68);
-  y = 106;
+  doc.rect(0, 0, pw, 70, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(19); doc.setTextColor(...C.white);
+  doc.text('Failure Triage Summary', mx, 34);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(225, 220, 250);
+  doc.text('Generated ' + now.toLocaleString(), mx, 52);
+  y = 92;
+
+  // ---- Run details: two-column aligned panel ----
+  const totalSteps = (f.passedSteps || 0) + (f.failedSteps || 0);
+  const passPct = totalSteps ? Math.round((f.passedSteps || 0) * 100 / totalSteps) : 100;
+  const panelH = 78;
+  checkPage(panelH + 14);
+  doc.setFillColor(250, 250, 252);
+  doc.setDrawColor(...C.line); doc.setLineWidth(0.75);
+  doc.roundedRect(mx, y, mw, panelH, 8, 8, 'FD');
+  const py = y + 22, colGap = mx + mw / 2 + 10, valColW = mw / 2 - 100;
+  let yy = py;
+  function fieldRow(lx, lbl, val, valW) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...C.dim);
+    doc.text(lbl, lx, yy);
+    if (val !== null) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...C.ink);
+      doc.text(fitText(val, valW), lx + 80, yy);
+    }
+  }
+  fieldRow(mx + 16, 'TEST CASES', String(runs.length), valColW);
+  fieldRow(colGap, 'PROJECT', r0.project, valColW);
+  yy += 20;
+  fieldRow(mx + 16, 'BROWSER', r0.browser, valColW);
+  fieldRow(colGap, 'EXECUTED BY', r0.executedThrough, valColW);
+  yy += 20;
+  fieldRow(mx + 16, 'OVERALL', null, 0);
+  const overallOk = (f.failedSteps || 0) === 0;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...(overallOk ? C.ok : C.bad));
+  doc.text(overallOk ? 'PASS' : 'FAIL', mx + 16 + 80, yy);
+
+  const barX = colGap, barY = yy - 7, barW = 190, barH = 8;
+  doc.setFillColor(...C.line);
+  doc.roundedRect(barX, barY, barW, barH, 4, 4, 'F');
+  doc.setFillColor(...(passPct >= 90 ? C.ok : passPct >= 70 ? C.warn : C.bad));
+  doc.roundedRect(barX, barY, barW * (passPct / 100), barH, 4, 4, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...C.mid);
+  doc.text(passPct + '% passed', barX + barW + 8, yy);
+
+  y += panelH + 18;
 
   // ---- At a glance: colored stat cards ----
   label('At a glance');
   y += 4;
-  const cardW = (mw - 24) / 3, cardH = 56, gap = 12;
+  const cardW = (mw - 24) / 3, cardH = 50, gap = 10;
   const stats = [
-    [f.failedSteps || 0, 'Failed steps', CAT.APP_BUG],
-    [f.skippedSteps || 0, 'Skipped steps', CAT.TEST_ISSUE],
-    [cl.length, 'Root causes', { bg: C.acL, fg: C.ac }],
-    [bugs, 'Real bugs', CAT.APP_BUG],
-    [(f.selfHealPercentOfPasses || 0) + '%', 'Via self-heal', { bg: C.okL, fg: C.ok }],
-    [f.minutesLostOnFailures || 0, 'Minutes lost', CAT.ENVIRONMENT]
+    [f.failedSteps || 0, 'Failed steps', CAT.APP_BUG, 'warning'],
+    [f.skippedSteps || 0, 'Skipped steps', CAT.TEST_ISSUE, 'skip'],
+    [cl.length, 'Root causes', { bg: C.acL, fg: C.ac }, 'star'],
+    [bugs, 'Real bugs', CAT.APP_BUG, 'bug'],
+    [(f.selfHealPercentOfPasses || 0) + '%', 'Via self-heal', { bg: C.okL, fg: C.ok }, 'heal'],
+    [f.minutesLostOnFailures || 0, 'Minutes lost', CAT.ENVIRONMENT, 'clock']
   ];
   checkPage(cardH * 2 + gap + 10);
   stats.forEach((s, idx) => {
     const cx = mx + (idx % 3) * (cardW + gap);
     const cy = y + Math.floor(idx / 3) * (cardH + gap);
-    statCard(cx, cy, cardW, cardH, s[0], s[1], s[2]);
+    statCard(cx, cy, cardW, cardH, s[0], s[1], s[2], s[3]);
   });
-  y += cardH * 2 + gap + 22;
+  y += cardH * 2 + gap + 18;
 
   // ---- Headline callout ----
   if (triage.headline) {
-    checkPage(50);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+    checkPage(45);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
     const lines = doc.splitTextToSize(triage.headline, mw - 24);
-    const boxH = lines.length * 15 + 16;
+    const boxH = lines.length * 14 + 14;
     doc.setFillColor(...C.acL);
     doc.roundedRect(mx, y, mw, boxH, 8, 8, 'F');
     doc.setTextColor(...C.acD);
-    lines.forEach((line, i) => doc.text(line, mx + 14, y + 20 + i * 15));
-    y += boxH + 16;
+    lines.forEach((line, i) => doc.text(line, mx + 14, y + 18 + i * 14));
+    y += boxH + 14;
   }
 
-  if (triage.summary) { label('Summary'); para(triage.summary, 10, C.mid); }
+  if (triage.summary) { label('Summary'); para(triage.summary, 9.5, C.mid); }
 
   // ---- Notes ----
   function noteBox(title, text, colors) {
     if (!text) return;
-    checkPage(40);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+    checkPage(36);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
     const lines = doc.splitTextToSize(text, mw - 24);
-    const boxH = lines.length * 13.5 + 26;
-    checkPage(boxH + 8);
+    const boxH = lines.length * 12.5 + 22;
+    checkPage(boxH + 6);
     doc.setFillColor(...colors.bg);
     doc.roundedRect(mx, y, mw, boxH, 7, 7, 'F');
     doc.setFillColor(...colors.fg);
     doc.roundedRect(mx, y, 4, boxH, 2, 2, 'F');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...colors.fg);
-    doc.text(title.toUpperCase(), mx + 14, y + 15);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...C.mid);
-    lines.forEach((line, i) => doc.text(line, mx + 14, y + 30 + i * 13.5));
-    y += boxH + 10;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...colors.fg);
+    doc.text(title.toUpperCase(), mx + 14, y + 14);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...C.mid);
+    lines.forEach((line, i) => doc.text(line, mx + 14, y + 27 + i * 12.5));
+    y += boxH + 8;
   }
   noteBox('Self-heal', triage.selfHealNote, { bg: C.warnL, fg: C.warn });
   noteBox('Blocked work', triage.blockedNote, { bg: C.infoL, fg: C.info });
@@ -1144,12 +1254,12 @@ function exportSummaryPdf() {
     noteBox('Since last run', rd.newCount + ' new failure' + (rd.newCount === 1 ? '' : 's') + ', '
       + rd.resolvedCount + ' resolved, ' + rd.unchangedCount + ' unchanged.', { bg: C.acL, fg: C.ac });
   }
-  y += 8;
+  y += 6;
 
   // ---- Summary table ----
   if (cl.length) {
     checkPage(40);
-    heading('Root causes at a glance');
+    heading('Root causes at a glance', 'target');
     doc.autoTable({
       startY: y,
       margin: { left: mx, right: mx },
@@ -1171,20 +1281,20 @@ function exportSummaryPdf() {
         if (data.column.index === 1) data.cell.styles.textColor = C.ink;
       }
     });
-    y = doc.lastAutoTable.finalY + 26;
+    y = doc.lastAutoTable.finalY + 20;
   }
 
   // ---- Detailed sections ----
   if (cl.length) {
-    heading('Detailed findings');
+    heading('Detailed findings', 'doc');
     cl.forEach((c, i) => {
-      checkPage(90);
+      checkPage(80);
       const pageBefore = doc.internal.getNumberOfPages();
       const startY = y;
 
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(...C.ink);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...C.ink);
       doc.splitTextToSize((i + 1) + '. ' + (c.title || 'Root cause'), mw - 14).forEach(line => {
-        checkPage(16); doc.text(line, mx + 14, y); y += 15;
+        checkPage(15); doc.text(line, mx + 14, y); y += 14;
       });
       y += 3;
 
@@ -1192,32 +1302,32 @@ function exportSummaryPdf() {
       const cc = CAT[c.category] || { bg: C.line, fg: C.dim };
       bx = badge((c.category || '').replace('_', ' '), cc, bx);
       badge((c.confidence || '') + ' confidence', { bg: C.line, fg: C.mid }, bx);
-      y += 18;
+      y += 17;
 
       if (c.rootCauseStep) { label('Root cause step', 14); para(c.rootCauseStep, 8.5, C.ink, 14, 'courier'); }
-      label('Reasoning', 14); para(c.reasoning || '', 9.5, C.mid, 14);
-      label('Recommended action', 14); para(c.recommendedAction || '', 9.5, C.mid, 14);
+      label('Reasoning', 14); para(c.reasoning || '', 9, C.mid, 14);
+      label('Recommended action', 14); para(c.recommendedAction || '', 9, C.mid, 14);
       if (c.jiraDraft && c.jiraDraft.title) {
-        checkPage(40);
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...C.dim);
-        doc.text('SUGGESTED DEFECT', mx + 14, y); y += 13;
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...C.bad);
+        checkPage(36);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...C.dim);
+        doc.text('SUGGESTED DEFECT', mx + 14, y); y += 12;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...C.bad);
         doc.splitTextToSize(c.jiraDraft.title, mw - 28).forEach(line => {
-          checkPage(14); doc.text(line, mx + 14, y); y += 12.5;
+          checkPage(13); doc.text(line, mx + 14, y); y += 11.5;
         });
         y += 2;
         para(c.jiraDraft.description || '', 8.5, C.mid, 14);
       }
-      y += 8;
+      y += 6;
 
       const pageAfter = doc.internal.getNumberOfPages();
       if (pageAfter === pageBefore) {
         doc.setFillColor(...cc.fg);
-        doc.roundedRect(mx, startY - 14, 3, y - startY - 4, 1.5, 1.5, 'F');
+        doc.roundedRect(mx, startY - 13, 3, y - startY - 2, 1.5, 1.5, 'F');
       }
       checkPage(4);
       doc.setDrawColor(...C.line); doc.setLineWidth(0.75);
-      doc.line(mx, y, mx + mw, y); y += 18;
+      doc.line(mx, y, mx + mw, y); y += 15;
     });
   } else {
     heading('Root causes'); para('No root causes identified in this run.', 10, C.mid);
