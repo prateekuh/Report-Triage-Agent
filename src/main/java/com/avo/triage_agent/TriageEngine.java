@@ -221,6 +221,7 @@ public class TriageEngine {
     private ObjectNode slim(ObjectNode analysis) {
         ObjectNode out = mapper.createObjectNode();
         ObjectNode facts = analysis.get("facts").deepCopy();
+        facts.remove("perReport");
         out.set("facts", facts);
 
         ArrayNode cands = mapper.createArrayNode();

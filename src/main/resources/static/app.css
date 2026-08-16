@@ -181,19 +181,38 @@ body.dark header{background:rgba(23,23,31,.85)}
 .prog{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);
       padding:22px 26px;margin-top:18px;box-shadow:var(--sh)}
 .prog.on{display:block}
-.bar{height:4px;background:var(--line2);border-radius:4px;overflow:hidden;margin-bottom:18px}
-.bar i{display:block;height:100%;width:0;border-radius:4px;
-       background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .5s ease}
-.stp{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--dim);padding:4px 0}
+.bar{height:6px;background:var(--line2);border-radius:6px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;border-radius:6px;
+       background:linear-gradient(90deg,var(--ac) 0%,var(--ac2) 45%,var(--ac) 100%);
+       background-size:220% 100%;animation:shimmerMove 1.6s linear infinite;
+       transition:width .55s cubic-bezier(.4,0,.2,1)}
+@keyframes shimmerMove{0%{background-position:0% 0}100%{background-position:-220% 0}}
+.stp{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--dim);padding:4px 0;
+     transition:color .2s}
 .stp.busy{color:var(--ac);font-weight:550}
 .stp.done{color:var(--ink)}
 .dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--line);flex:none;
-     display:flex;align-items:center;justify-content:center}
+     display:flex;align-items:center;justify-content:center;position:relative}
 .stp.busy .dot{border-color:var(--ac);border-top-color:transparent;animation:spin .7s linear infinite}
-.stp.done .dot{border-color:var(--ok);background:var(--ok)}
-.stp.done .dot::after{content:'';width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;
-                      transform:rotate(45deg) translate(-1px,-1px)}
+.stp.busy .dot::before{content:'';position:absolute;inset:-4px;border-radius:50%;
+                       animation:pulseGlow 1.5s ease-out infinite}
+.stp.done .dot{border-color:var(--ok);background:var(--ok);animation:popIn .3s ease}
+.dot .chk{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:3;
+          stroke-linecap:round;stroke-linejoin:round;
+          stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s ease .08s}
+.stp.done .dot .chk{stroke-dashoffset:0}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseGlow{0%{box-shadow:0 0 0 0 rgba(91,63,212,.4)}100%{box-shadow:0 0 0 8px rgba(91,63,212,0)}}
+@keyframes popIn{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.stprail{position:relative}
+.stpline{position:absolute;left:8px;top:12px;bottom:12px;width:2px;background:var(--line);
+         border-radius:2px;overflow:hidden;z-index:0}
+.stpline i{display:block;width:100%;height:0;border-radius:2px;
+           background:linear-gradient(180deg,var(--ac),var(--ac2));
+           transition:height .5s cubic-bezier(.4,0,.2,1)}
+.stp{position:relative;z-index:1}
+#s3text{transition:opacity .2s ease;display:inline-block}
+#s3text.fading{opacity:0}
 
 /* ============================================================
    STAT TILES
@@ -209,6 +228,10 @@ body.dark header{background:rgba(23,23,31,.85)}
          stroke-linecap:round;stroke-linejoin:round}
 .st .l{font-size:12px;font-weight:650;color:var(--ink);opacity:.72}
 .st b{display:block;font-size:27px;font-weight:650;letter-spacing:-.045em;line-height:1.1}
+.skel{display:block;width:52px;height:27px;border-radius:6px;margin-bottom:2px;
+      background:linear-gradient(90deg,var(--line2) 25%,var(--line) 50%,var(--line2) 75%);
+      background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out infinite}
+@keyframes skelShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .st .s{font-size:11px;color:var(--dim);margin-top:3px;display:block;line-height:1.4}
 .sti.c1{background:var(--bad-l);color:var(--bad)}
 .sti.c2{background:var(--warn-l);color:var(--warn)}
@@ -219,17 +242,22 @@ body.dark header{background:rgba(23,23,31,.85)}
 /* ============================================================
    ROI BANNER
    ============================================================ */
-.roiban{display:flex;align-items:center;gap:14px;
+.roiban{display:flex;align-items:center;gap:20px;
         background:linear-gradient(120deg,var(--ac-l) 0%,var(--ac-l) 55%,var(--card) 100%);
-        border:1px solid var(--ac-b);border-radius:var(--r-l);padding:16px 20px;
-        margin-bottom:14px;box-shadow:var(--sh)}
-.roiico{width:38px;height:38px;border-radius:11px;background:var(--ac);flex:none;
+        border:1px solid var(--ac-b);border-radius:var(--r-l);padding:22px 26px;
+        margin-bottom:18px;box-shadow:var(--sh-l)}
+.roiico{width:44px;height:44px;border-radius:13px;background:var(--ac);flex:none;
         display:flex;align-items:center;justify-content:center}
-.roiico svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;
+.roiico svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;
             stroke-linecap:round;stroke-linejoin:round}
-.roimain{font-size:14px;font-weight:600;color:var(--ink);line-height:1.5}
+.roihero{flex:none;text-align:center;padding-right:20px;border-right:1px solid var(--ac-b)}
+.roihero b{display:block;font-size:38px;font-weight:700;color:var(--ac-d);
+           letter-spacing:-.03em;line-height:1}
+.roihero span{display:block;font-size:10.5px;font-weight:600;color:var(--ac);
+              text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.roimain{font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.5}
 .roimain b{color:var(--ac-d)}
-.roisub{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5}
+.roisub{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.5}
 
 /* ============================================================
    NOTES
@@ -427,6 +455,14 @@ tr.grp td:hover{background:var(--ac-l)}
      transition:transform .15s;vertical-align:middle}
 tbody.open .car{transform:rotate(90deg)}
 tbody:not(.open) tr.row{display:none}
+tr.subgrp td{background:var(--card);border-top:1px solid var(--line2);cursor:pointer;
+             font-weight:600;color:var(--mid);padding-left:34px}
+tr.subgrp:hover td{background:var(--ac-l)}
+.scar{display:inline-block;width:0;height:0;border-left:4px solid var(--dim);
+      border-top:3px solid transparent;border-bottom:3px solid transparent;margin-right:8px;
+      transition:transform .15s;vertical-align:middle;transform:rotate(90deg)}
+tr.subgrp.closed .scar{transform:rotate(0deg)}
+tr.row.sghide{display:none}
 .gmeta{font-weight:450;color:var(--dim);font-size:11.5px;margin-left:10px}
 .gmeta em{font-style:normal;color:var(--bad);font-weight:600}
 

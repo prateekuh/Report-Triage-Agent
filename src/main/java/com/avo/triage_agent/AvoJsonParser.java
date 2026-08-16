@@ -61,7 +61,8 @@ public class AvoJsonParser {
             run.endTime = firstNonBlank(text(tc, "endTime"), end);
 
             int[] i = {0};
-            readTree(tc.path("testSteps"), "", run, i);
+            String[] g = {""};
+            readTree(tc.path("testSteps"), g, run, i);
 
             if (run.testCase == null || run.testCase.isBlank()) run.testCase = source;
             if (run.overallStatus.isBlank()) run.overallStatus = run.failed() > 0 ? "FAIL" : "PASS";
@@ -74,25 +75,26 @@ public class AvoJsonParser {
         return runs;
     }
 
-    private void readTree(JsonNode nodes, String group, CanonicalRun run, int[] i) {
+    private void readTree(JsonNode nodes, String[] group, CanonicalRun run, int[] i) {
         for (JsonNode n : nodes) {
             String status = StatusNormalizer.normalise(text(n, "status"));
             String label = text(n, "step");
             String desc = text(n, "stepDescription");
             boolean hasChildren = n.path("children").isArray() && n.path("children").size() > 0;
 
-            String childGroup = group;
+            String groupForThisStep = group[0];
+
             if (desc.toLowerCase().contains("testgroup name")) {
-                childGroup = groupName(desc);
+                group[0] = groupName(desc);
             } else if (hasChildren && !status.isBlank() && label.isBlank()) {
-                childGroup = desc.isBlank() ? group : desc;
+                group[0] = desc.isBlank() ? group[0] : desc;
             }
 
             if (isRealStep(label, status)) {
-                run.steps.add(toStep(n, group, ++i[0], run));
+                run.steps.add(toStep(n, groupForThisStep, ++i[0], run));
             }
 
-            if (hasChildren) readTree(n.path("children"), childGroup, run, i);
+            if (hasChildren) readTree(n.path("children"), group, run, i);
         }
     }
 

@@ -115,7 +115,52 @@ function toast(msg, ok) {
   setTimeout(() => d.remove(), 4500);
 }
 
-function step(id, s) { document.getElementById(id).className = 'stp ' + s; }
+const REASONING_MESSAGES = [
+  'Reasoning about root causes',
+  'Detecting failure patterns\u2026',
+  'Cross-referencing error signatures\u2026',
+  'Weighing confidence levels\u2026',
+  'Drafting recommendations\u2026'
+];
+let reasoningTimer = null;
+
+function startReasoningMessages() {
+  stopReasoningTimerOnly();
+  const el = document.getElementById('s3text');
+  if (!el) return;
+  let i = 0;
+  el.textContent = REASONING_MESSAGES[0];
+  reasoningTimer = setInterval(() => {
+    i = (i + 1) % REASONING_MESSAGES.length;
+    el.classList.add('fading');
+    setTimeout(() => {
+      el.textContent = REASONING_MESSAGES[i];
+      el.classList.remove('fading');
+    }, 200);
+  }, 1800);
+}
+
+function stopReasoningTimerOnly() {
+  if (reasoningTimer) { clearInterval(reasoningTimer); reasoningTimer = null; }
+}
+
+function stopReasoningMessages() {
+  stopReasoningTimerOnly();
+  const el = document.getElementById('s3text');
+  if (el) { el.textContent = REASONING_MESSAGES[0]; el.classList.remove('fading'); }
+}
+
+function updateRail() {
+  const done = document.querySelectorAll('#prog .stp.done').length;
+  const el = document.getElementById('railfill');
+  if (el) el.style.height = (done / 3 * 100) + '%';
+}
+
+function step(id, s) {
+  document.getElementById(id).className = 'stp ' + s;
+  if (id === 's3') { if (s === 'busy') startReasoningMessages(); else stopReasoningMessages(); }
+  updateRail();
+}
 function fill(p) { document.getElementById('fill').style.width = p + '%'; }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
@@ -286,11 +331,47 @@ function steps() {
   return o;
 }
 
+function parseAnimVal(v) {
+  const s = String(v).trim();
+  const m = s.match(/^([\d,]+(?:\.\d+)?)(%?)$/);
+  if (!m) return null;
+  const num = parseFloat(m[1].replace(/,/g, ''));
+  const decimals = (m[1].split('.')[1] || '').length;
+  return { num, suffix: m[2], decimals };
+}
+
 function tile(v, l, sub, path, tone) {
+  const av = parseAnimVal(v);
+  const isPlaceholder = v === '\u2013';
+  const dataAttr = av ? ' data-target="' + av.num + '" data-suffix="' + av.suffix + '" data-decimals="' + av.decimals + '"' : '';
+  const valueHtml = isPlaceholder
+    ? '<span class="skel"></span>'
+    : '<b' + dataAttr + '>' + (av ? '0' + av.suffix : v) + '</b>';
   return '<div class="st"><div class="sthead">'
        + '<div class="sti ' + tone + '"><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></div>'
        + '<span class="l">' + l + '</span></div>'
-       + '<b>' + v + '</b><span class="s">' + sub + '</span></div>';
+       + valueHtml + '<span class="s">' + sub + '</span></div>';
+}
+
+function animateTiles(container, staggerMs) {
+  const els = container.querySelectorAll('b[data-target]');
+  els.forEach((el, idx) => {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    setTimeout(() => {
+      const duration = 550, start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = target * eased;
+        el.textContent = (decimals ? val.toFixed(decimals) : Math.round(val).toLocaleString()) + suffix;
+        if (t < 1) requestAnimationFrame(frame);
+        else el.textContent = (decimals ? target.toFixed(decimals) : Math.round(target).toLocaleString()) + suffix;
+      }
+      requestAnimationFrame(frame);
+    }, (staggerMs || 0) * idx);
+  });
 }
 
 function row(k, v) {
@@ -306,10 +387,11 @@ function roiBannerHtml(f, cl) {
   const weeklyHours = Math.round(savedMin * 7 / 60 * 10) / 10;
   return '<div class="roiban">'
     + '<div class="roiico"><svg viewBox="0 0 24 24"><path d="M12 2v6m0 8v6M2 12h6m8 0h6M6.3 6.3l4.2 4.2m3 3 4.2 4.2m0-11.4-4.2 4.2m-3 3-4.2 4.2"/></svg></div>'
+    + '<div class="roihero"><b data-target="' + savedMin + '" data-suffix="" data-decimals="0">0</b>'
+    +   '<span>min saved</span></div>'
     + '<div class="roitext">'
-    +   '<div class="roimain">' + failed + ' failures condensed into ' + cl.length
-    +     ' finding' + (cl.length === 1 ? '' : 's') + ' \u2014 an estimated <b>~' + savedMin
-    +     ' minutes</b> of manual triage saved this run</div>'
+    +   '<div class="roimain">' + failed + ' failures condensed into <b>' + cl.length
+    +     ' finding' + (cl.length === 1 ? '' : 's') + '</b> this run</div>'
     +   '<div class="roisub">~' + weeklyHours + ' hrs/week if this analysis runs nightly \u00b7 '
     +     'estimate based on ~' + perFailureMin + ' min to manually triage a failure vs ~' + perFindingMin
     +     ' min to review an agent finding</div>'
@@ -400,6 +482,9 @@ function quickStats() {
   const p = all.filter(x => x.s.status === 'PASS').length;
   const h = all.filter(x => x.s.status === 'PASS' && x.s.foundBy).length;
   const sk = all.filter(x => x.s.status === 'SKIPPED').length;
+  const wastedSec = all.filter(x => x.s.status === 'FAIL' || x.s.status === 'TERMINATE')
+    .reduce((sum, x) => sum + (x.s.elapsedSeconds || 0), 0);
+  const minLost = Math.round(wastedSec / 60);
 
   document.getElementById('stats').innerHTML =
       tile(f, 'Failed steps', 'Steps that did not pass', ICO.fail, 'c1')
@@ -407,9 +492,10 @@ function quickStats() {
     + tile('\u2013', 'Root causes', 'Identified by the agent', ICO.root, 'c3')
     + tile('\u2013', 'Real bugs', 'Product defects found', ICO.bug, 'c1')
     + tile((p ? Math.round(h * 100 / p) : 0) + '%', 'Via self-heal', 'Passed on an alternative locator', ICO.heal, 'c4')
-    + tile('\u2013', 'Minutes lost', 'Execution time on failures', ICO.time, 'c5')
+    + tile(minLost, 'Minutes lost', 'Execution time on failures', ICO.time, 'c5')
     + docsTile()
     + accuracyTile();
+  animateTiles(document.getElementById('stats'), 45);
   updateDocsCoverage();
   updateAccuracyTile();
 
@@ -605,9 +691,11 @@ function paint(t) {
     + tile(f.minutesLostOnFailures || 0, 'Minutes lost', 'Execution time on failures', ICO.time, 'c5')
     + docsTile()
     + accuracyTile();
+  animateTiles(document.getElementById('stats'), 45);
   updateDocsCoverage();
   updateAccuracyTile();
   document.getElementById('roiBanner').innerHTML = roiBannerHtml(f, cl);
+  animateTiles(document.getElementById('roiBanner'), 0);
 
   let n = '';
   if (t.headline) n += note('', ICO.bulb, 'Headline', t.headline);
@@ -801,6 +889,7 @@ function applyClusterFilter() {
 function drawRaw() {
   let h = '<thead><tr><th>Group</th><th>Step</th><th>Keyword</th><th>Status</th>'
         + '<th>Details</th><th>Error</th></tr></thead>';
+  let sgCounter = 0;
   runs.forEach((r, ri) => {
     const bad = r.steps.filter(s => s.status === 'FAIL' || s.status === 'TERMINATE').length;
     const skp = r.steps.filter(s => s.status === 'SKIPPED').length;
@@ -811,10 +900,30 @@ function drawRaw() {
        + (bad ? ' &middot; <em>' + bad + ' failed</em>' : '')
        + (skp ? ' &middot; ' + skp + ' skipped' : '')
        + '</span></td></tr>';
-    r.steps.forEach(s => {
+
+    let lastGroup = null, sgId = null;
+    r.steps.forEach((s, si) => {
+      if ((s.group || '') !== lastGroup) {
+        lastGroup = s.group || '';
+        if (lastGroup) {
+          sgId = 'sg' + (sgCounter++);
+          let cnt = 0, sgBad = 0;
+          for (let k = si; k < r.steps.length && (r.steps[k].group || '') === lastGroup; k++) {
+            cnt++;
+            if (r.steps[k].status === 'FAIL' || r.steps[k].status === 'TERMINATE') sgBad++;
+          }
+          h += '<tr class="subgrp" data-sg="' + sgId + '" onclick="foldSub(this)"><td colspan="6">'
+             + '<span class="scar"></span>' + esc(lastGroup)
+             + '<span class="gmeta">' + cnt + ' step' + (cnt === 1 ? '' : 's')
+             + (sgBad ? ' &middot; <em>' + sgBad + ' failed</em>' : '') + '</span></td></tr>';
+        } else {
+          sgId = null;
+        }
+      }
       const cls = (s.status === 'FAIL' || s.status === 'TERMINATE') ? 'f'
                 : (s.status === 'SKIPPED' ? 'sk' : '');
-      h += '<tr class="row ' + cls + '" data-k="' + esc(r.source + '::' + r.testCase + '#' + s.index) + '">'
+      h += '<tr class="row ' + cls + '"' + (sgId ? ' data-sg="' + sgId + '"' : '')
+         + ' data-k="' + esc(r.source + '::' + r.testCase + '#' + s.index) + '">'
          + cell(s.group) + cell(s.stepLabel) + cell(s.keyword)
          + '<td><span class="sx ' + s.status + '">' + s.status + '</span></td>'
          + descCell(s.description) + cell(s.error) + '</tr>';
@@ -823,6 +932,14 @@ function drawRaw() {
   });
   document.getElementById('tbl').innerHTML = h;
   applyRawFilter();
+}
+
+function foldSub(el) {
+  const sg = el.dataset.sg;
+  const closed = el.classList.toggle('closed');
+  document.querySelectorAll('tr.row[data-sg="' + sg + '"]').forEach(tr => {
+    tr.classList.toggle('sghide', closed);
+  });
 }
 
 /* ============================================================
