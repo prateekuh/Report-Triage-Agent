@@ -240,7 +240,7 @@ public class TriageEngine {
             facts.put("failuresNotInCandidates", totalFailures - shown);
         }
 
-        int stepSamples = keep.size() > 40 ? 2 : (keep.size() > 20 ? 3 : 4);
+        int stepSamples = keep.size() > 40 ? 1 : (keep.size() > 20 ? 2 : 3);
 
         for (JsonNode c : keep) {
             ObjectNode s = mapper.createObjectNode();
@@ -258,8 +258,8 @@ public class TriageEngine {
                 t.put("group", st.path("group").asText());
                 t.put("step", st.path("step").asText());
                 t.put("keyword", st.path("keyword").asText());
-                t.put("error", cut(st.path("error").asText(), 140));
-                t.put("description", cut(st.path("description").asText(), 140));
+                t.put("error", cut(st.path("error").asText(), 90));
+                t.put("description", cut(st.path("description").asText(), 90));
                 t.put("elapsedSeconds", st.path("elapsedSeconds").asDouble());
                 steps.add(t);
             }
@@ -269,11 +269,11 @@ public class TriageEngine {
                 ArrayNode con = mapper.createArrayNode();
                 int m = 0;
                 for (JsonNode k : c.path("sameKeywordPassedInAnotherGroup")) {
-                    if (m++ >= 2) break;
+                    if (m++ >= 1) break;
                     ObjectNode t = mapper.createObjectNode();
                     t.put("keyword", k.path("keyword").asText());
-                    t.put("failing", cut(k.path("failingDescription").asText(), 120));
-                    t.put("passing", cut(k.path("passingDescription").asText(), 120));
+                    t.put("failing", cut(k.path("failingDescription").asText(), 80));
+                    t.put("passing", cut(k.path("passingDescription").asText(), 80));
                     con.add(t);
                 }
                 s.set("contrast", con);

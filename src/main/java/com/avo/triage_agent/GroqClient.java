@@ -20,8 +20,8 @@ public class GroqClient {
     }
 
     private static final String URL = "https://api.groq.com/openai/v1/chat/completions";
-    private static final String MODEL = "llama-3.3-70b-versatile";
-    private static final String FAST_MODEL = "llama-3.1-8b-instant";
+    private static final String MODEL = "openai/gpt-oss-120b";
+    private static final String FAST_MODEL = "openai/gpt-oss-20b";
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder()
@@ -29,14 +29,18 @@ public class GroqClient {
             .build();
 
     public String ask(String prompt) throws Exception {
-        return ask(prompt, MODEL);
+        return ask(prompt, MODEL, 2600);
     }
 
     public String askFast(String prompt) throws Exception {
-        return ask(prompt, FAST_MODEL);
+        return ask(prompt, FAST_MODEL, 800);
     }
 
     public String ask(String prompt, String model) throws Exception {
+        return ask(prompt, model, 2600);
+    }
+
+    public String ask(String prompt, String model, int maxTokens) throws Exception {
         String apiKey = System.getenv("GROQ_API_KEY");
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException("GROQ_API_KEY is not set - run env.bat in this terminal first");
@@ -52,7 +56,7 @@ public class GroqClient {
         ObjectNode payload = mapper.createObjectNode();
         payload.put("model", model);
         payload.put("temperature", 0.2);
-        payload.put("max_tokens", 3000);
+        payload.put("max_tokens", maxTokens);
         payload.set("messages", messages);
 
         HttpRequest request = HttpRequest.newBuilder()

@@ -32,10 +32,6 @@
             data-tip="Every error message in this run, in one searchable list">
       <svg viewBox="0 0 24 24"><path d="M12 8v5m0 3h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
       Error logs <span class="navcount hide" id="errCount">0</span></button>
-    <button id="nAbout" onclick="view('a')"
-            data-tip="How the agent works and what it is built with">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-      About</button>
   </nav>
 
   <div class="nlabel" style="margin-top:22px">Actions</div>
@@ -47,6 +43,12 @@
   </nav>
 
   <div class="spacer"></div>
+  <nav>
+    <button id="nAbout" onclick="view('a')"
+            data-tip="How the agent works and what it is built with">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+      About</button>
+  </nav>
   <div class="who">
     <div class="av">FT</div>
     <div>
@@ -308,7 +310,7 @@
           <ul>
             <li>Java 17 and Spring Boot</li>
             <li>Apache PDFBox and jsoup for report parsing</li>
-            <li>Llama 3.3 70B via Groq for judgement</li>
+            <li>GPT-OSS 120B via Groq for judgement</li>
             <li>Plain HTML, CSS and JavaScript — no framework</li>
           </ul>
         </div>
