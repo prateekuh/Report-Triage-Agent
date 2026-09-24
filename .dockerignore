@@ -1,0 +1,9 @@
+target/
+*.class
+.git/
+.gitattributes
+.gitignore
+.vscode/
+mvnw
+mvnw.cmd
+HELP.md

@@ -11,6 +11,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class GroqClient {
@@ -22,6 +24,7 @@ public class GroqClient {
     private static final String URL = "https://api.groq.com/openai/v1/chat/completions";
     private static final String MODEL = "openai/gpt-oss-120b";
     private static final String FAST_MODEL = "openai/gpt-oss-20b";
+    private static final Pattern RETRY_AFTER = Pattern.compile("try again in ([0-9.]+)s");
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder()
@@ -30,6 +33,10 @@ public class GroqClient {
 
     public String ask(String prompt) throws Exception {
         return ask(prompt, MODEL, 2600);
+    }
+
+    public String ask(String prompt, int maxTokens) throws Exception {
+        return ask(prompt, MODEL, maxTokens);
     }
 
     public String askFast(String prompt) throws Exception {
@@ -41,6 +48,18 @@ public class GroqClient {
     }
 
     public String ask(String prompt, String model, int maxTokens) throws Exception {
+        try {
+            return attempt(prompt, model, maxTokens);
+        } catch (RateLimitException e) {
+            long waitMs = Math.round(e.retryAfterSeconds * 1000) + 1500;
+            System.out.println("[GROQ] Rate limited - waiting " + (waitMs / 1000.0)
+                    + "s then retrying once...");
+            Thread.sleep(waitMs);
+            return attempt(prompt, model, maxTokens);
+        }
+    }
+
+    private String attempt(String prompt, String model, int maxTokens) throws Exception {
         String apiKey = System.getenv("GROQ_API_KEY");
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException("GROQ_API_KEY is not set - run env.bat in this terminal first");
@@ -55,7 +74,7 @@ public class GroqClient {
 
         ObjectNode payload = mapper.createObjectNode();
         payload.put("model", model);
-        payload.put("temperature", 0.2);
+        payload.put("temperature", 0.1);
         payload.put("max_tokens", maxTokens);
         payload.set("messages", messages);
 
@@ -68,17 +87,39 @@ public class GroqClient {
                 .build();
 
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        String rawBody = response.body() == null ? "" : response.body();
 
+        if (response.statusCode() == 429) {
+            throw new RateLimitException(parseRetryAfter(rawBody), "Groq 429: " + sanitize(rawBody));
+        }
         if (response.statusCode() != 200) {
-            String body = response.body() == null ? "" : response.body()
-                    .replaceAll("[\\r\\n\\t]", " ")
-                    .replaceAll("\\s+", " ")
-                    .replace("\"", "'");
-            if (body.length() > 300) body = body.substring(0, 300);
-            throw new RuntimeException("Groq " + response.statusCode() + ": " + body);
+            throw new RuntimeException("Groq " + response.statusCode() + ": " + sanitize(rawBody));
         }
 
-        JsonNode root = mapper.readTree(response.body());
+        JsonNode root = mapper.readTree(rawBody);
         return root.path("choices").get(0).path("message").path("content").asText();
+    }
+
+    private double parseRetryAfter(String body) {
+        Matcher m = RETRY_AFTER.matcher(body);
+        if (m.find()) {
+            try {
+                return Double.parseDouble(m.group(1));
+            } catch (NumberFormatException ignored) { }
+        }
+        return 18.0;
+    }
+
+    private String sanitize(String body) {
+        String s = body.replaceAll("[\\r\\n\\t]", " ").replaceAll("\\s+", " ").replace("\"", "'");
+        return s.length() > 300 ? s.substring(0, 300) : s;
+    }
+
+    private static class RateLimitException extends RuntimeException {
+        final double retryAfterSeconds;
+        RateLimitException(double retryAfterSeconds, String message) {
+            super(message);
+            this.retryAfterSeconds = retryAfterSeconds;
+        }
     }
 }

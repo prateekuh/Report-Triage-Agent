@@ -70,3 +70,4 @@ public class ReportIngestor {
         return out;
     }
 }
+

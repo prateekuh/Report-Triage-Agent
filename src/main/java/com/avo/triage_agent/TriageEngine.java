@@ -1,6 +1,8 @@
 package com.avo.triage_agent;
 
+import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -17,7 +19,9 @@ public class TriageEngine {
 
     private final GroqClient groq;
     private final RunAnalyzer analyzer;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder()
+            .enable(JsonReadFeature.ALLOW_UNESCAPED_CONTROL_CHARS)
+            .build();
 
     public TriageEngine(GroqClient groq, RunAnalyzer analyzer) {
         this.groq = groq;
@@ -39,7 +43,9 @@ public class TriageEngine {
         }
 
         long tSlim = System.currentTimeMillis();
-        String payload = mapper.writeValueAsString(slim(analysis));
+        ObjectNode slimmed = slim(analysis);
+        String payload = mapper.writeValueAsString(slimmed);
+        int clusterCount = slimmed.path("candidates").size();
         System.out.println("[TIMING] slim took " + (System.currentTimeMillis() - tSlim)
                 + "ms  payloadChars=" + payload.length());
 
@@ -145,6 +151,14 @@ public class TriageEngine {
                 and are not represented below. Mention them briefly in the summary rather than
                 ignoring them, and never claim your clusters account for every failure.
 
+            OUTPUT SIZE: identify at most 10 distinct clusters. If evidence supports more, cover the
+              most significant ones (by member count) in full and summarise the rest briefly in the
+              summary field rather than writing a full entry for every one. Keep each reasoning to
+              2-3 sentences and each recommendedAction to 1-2 sentences - precise, not padded.
+              Do not stop generating until every opened object and array is closed and the JSON is
+              complete. An incomplete response is worse than a shorter one - if running low on room,
+              shorten remaining fields rather than cutting off mid-field.
+
             Respond with ONLY valid JSON, no markdown, in exactly this shape:
             {
               "headline": "one sentence a QA lead could read out in a standup",
@@ -171,12 +185,23 @@ public class TriageEngine {
             """ + payload;
 
         long tLlm = System.currentTimeMillis();
-        String raw = groq.ask(prompt);
+        int dynamicMaxTokens = Math.min(3600, Math.max(1200, 500 + clusterCount * 200));
+        String raw = groq.ask(prompt, dynamicMaxTokens);
         System.out.println("[TIMING] llm took " + (System.currentTimeMillis() - tLlm)
                 + "ms  promptChars=" + prompt.length()
-                + "  responseChars=" + raw.length());
+                + "  responseChars=" + raw.length()
+                + "  maxTokens=" + dynamicMaxTokens);
 
-        ObjectNode result = (ObjectNode) mapper.readTree(clean(raw));
+        ObjectNode result;
+        try {
+            result = (ObjectNode) mapper.readTree(clean(raw));
+        } catch (Exception parseFailure) {
+            int retryMaxTokens = Math.min(4200, dynamicMaxTokens + 1000);
+            System.out.println("[TRIAGE] Response failed to parse (" + parseFailure.getMessage()
+                    + ") - retrying once with maxTokens=" + retryMaxTokens);
+            raw = groq.ask(prompt, retryMaxTokens);
+            result = (ObjectNode) mapper.readTree(clean(raw));
+        }
         result.set("facts", analysis.get("facts"));
         result.set("candidates", analysis.get("candidates"));
         return mapper.writeValueAsString(result);

@@ -1,1 +1,1925 @@
-{"headline":"Loan application screen failed to load, causing a cascade of element‑not‑found errors.","summary":"The single report contained 27 steps, of which 5 failed (all \"Web Element not found\") and 22 passed, but 20 passes (90.9%) were recovered via self‑heal. The failures cost about 1 minute 26 seconds of execution time. All four failing steps belong to the \"Loans\" group in the \"Apply Loan\" test case.","runBlockerNote":"","selfHealNote":"20 of 22 passed steps (90.9%) were recovered by self‑heal, indicating that element definitions in the repository may have drifted from the current UI while the underlying actions still succeed elsewhere.","earlyAbortAdvice":"","blockedNote":"","clusters":[{"candidateIds":["C1"],"title":"Loan application page not rendered","category":"ENVIRONMENT","confidence":"HIGH","rootCauseStep":"Enter text \"5000\" in the  \"Requested Loan Amount ($)\".","reasoning":"All four steps in the Loans group failed with \"Web Element not found\" after waiting 16–19 seconds each, which is typical of a timeout waiting for a missing element. The contrast shows that the same setText keyword succeeds on other screens (e.g., entering a username), proving the capability works; therefore the loan screen itself never rendered, an environment/rendering problem.","recommendedAction":"Confirm that the loan application page is displayed after navigation; check server and front‑end logs for errors loading that screen; verify the deployment of the loan module and any required permissions.","jiraDraft":{"title":"","description":""}}],"facts":{"reportsUploaded":1,"testCasesAnalysed":1,"totalSteps":27,"passedSteps":22,"failedSteps":5,"skippedSteps":0,"skippedPercentOfRun":0.0,"testCasesNeverExecuted":0,"terminatedSteps":0,"stepsPassedOnlyViaSelfHeal":20,"selfHealPercentOfPasses":90.9,"minutesLostOnFailures":1,"secondsLostOnFailures":86,"perReport":[{"source":"Apply Loan.json","testCase":"Apply Loan","project":"Adiga_Test","startTime":"23-Apr-2025:9:42 AM","browser":"Chrome","environment":"https://avotestlab.avoassure.ai/","overallStatus":"FAIL","groupCount":5,"passed":22,"failed":5,"skipped":0,"neverExecuted":false,"passedOnlyViaSelfHeal":20,"secondsLostOnFailures":86,"firstFailingStep":"Loans / step15 : Web Element not found","groups":["Home","Login","Account Overview","Transaction History","Loans"]}]},"candidates":[{"candidateId":"C1","pattern":"CASCADE_IN_GROUP","evidenceHint":"repeated similar failures after the first failure in one group","memberCount":5,"groups":["Loans"],"testCases":["Apply Loan"],"steps":[{"stepKey":"Apply Loan.json::Apply Loan#23","testCase":"Apply Loan","group":"Loans","step":"step15","keyword":"setText","status":"FAIL","description":"Enter text \"5000\" in the  \"Requested Loan Amount ($)\".","error":"Web Element not found","elapsedSeconds":18.9},{"stepKey":"Apply Loan.json::Apply Loan#24","testCase":"Apply Loan","group":"Loans","step":"step16","keyword":"selectValueByIndex","status":"FAIL","description":"selectValueByIndex Executed","error":"Web Element not found","elapsedSeconds":16.2},{"stepKey":"Apply Loan.json::Apply Loan#25","testCase":"Apply Loan","group":"Loans","step":"step17","keyword":"click","status":"FAIL","description":"Click on \"Submit\"","error":"Web Element not found","elapsedSeconds":18.8},{"stepKey":"Apply Loan.json::Apply Loan#26","testCase":"Apply Loan","group":"Loans","step":"step18","keyword":"click","status":"FAIL","description":"Click on \"Sign Out\"","error":"Web Element not found","elapsedSeconds":16.2},{"stepKey":"Apply Loan.json::Apply Loan#27","testCase":"Apply Loan","group":"Loans","step":"step19","keyword":"click","status":"FAIL","description":"Click on \"Yes\"","error":"Web Element not found","elapsedSeconds":16.2}],"sameKeywordPassedInAnotherGroup":[{"keyword":"setText","failedInGroup":"Loans","failingDescription":"Enter text \"5000\" in the  \"Requested Loan Amount ($)\".","passedInGroup":"Login","passingDescription":"Enter text \"sn.adiga\" in the  \"Username\"."},{"keyword":"click","failedInGroup":"Loans","failingDescription":"Click on \"Submit\"","passedInGroup":"Home","passingDescription":"Click on \"Log In\""}]}],"runDiff":{"hasPrevious":true,"newCount":1,"resolvedCount":1,"unchangedCount":0}}
+{
+  "headline": "34 of 4,348 steps failed across 61 test cases, but the bigger story is that half of all 2,892 passing steps only succeeded via self-heal.",
+  "summary": "12 detected failure patterns are condensed here into 8 findings. The dominant one is a 'Customer' element that timed out after ~35 seconds in 10 of the 12 'In ICT For' variants of the card-encode-name test, while the same flow's 'In APX For' variants mostly passed - pointing at something specific to the ICT path rather than a universal break. Two findings are clean functional defects with sub-second failures (an object-state rejection and a Corporate Value assertion mismatch) worth filing directly. 2 additional failures ('Related Customers is not displayed', 'The object is not displayed') were too dissimilar to group confidently and are not represented above - review them individually.",
+  "runBlockerNote": "",
+  "selfHealNote": "1,445 of 2,892 passing steps (50%) only succeeded because self-heal found the element by an alternative locator. Exactly half the green steps in this run are passing on a locator that no longer matches its original definition - refresh the element repository before this drift turns into outright failures once self-heal runs out of alternatives.",
+  "earlyAbortAdvice": "",
+  "blockedNote": "1,422 steps (32.7% of the run) were skipped as a direct result of the failures above blocking the rest of their test case. None of the 61 test cases were blocked in their entirety (0 never executed), but roughly a third of all step time in this run never ran because of these failures.",
+  "clusters": [
+    {
+      "candidateIds": [
+        "C1"
+      ],
+      "title": "Customer selector unreachable on the ICT card-encode flow",
+      "category": "ENVIRONMENT",
+      "confidence": "MEDIUM",
+      "rootCauseStep": "step5 : Customer element not found (clickElement)",
+      "reasoning": "All 10 failures hit the identical step5 clickElement action with the exact same error 'Customer element not found', each after a consistent ~35 second wait - long enough that the element never rendered at all rather than being misidentified. 13 of 14 'In ICT For' variants of this test failed on this element, while the equivalent 'In APX For' variants passed 7 of 13 times, pointing at something specific to the ICT customer-search screen rather than a universal locator break.",
+      "recommendedAction": "Load the ICT customer search screen used by these 10 test cases under the current build and confirm the 'Customer' control still renders - if it does, refresh its element repository entry; if it does not render, this is an environment/deployment issue on the ICT path specifically.",
+      "jiraDraft": {
+        "title": "",
+        "description": ""
+      }
+    },
+    {
+      "candidateIds": [
+        "C2"
+      ],
+      "title": "OrderID Number field unreachable during Order Check-In",
+      "category": "ENVIRONMENT",
+      "confidence": "MEDIUM",
+      "rootCauseStep": "step1 : OrderID Number element not found (getElementText)",
+      "reasoning": "All 3 'Order Check In Process' test cases fail on their very first real step, each waiting ~35 seconds before the 'OrderID Number' element times out. Because this is step1, none of these three cases get past their opening screen.",
+      "recommendedAction": "Open the Order Check-In screen directly and verify the OrderID Number field is present under the current build; if present, refresh its locator, if absent, this points to a broken deployment of that screen.",
+      "jiraDraft": {
+        "title": "",
+        "description": ""
+      }
+    },
+    {
+      "candidateIds": [
+        "C3"
+      ],
+      "title": "Card Information panel unreachable on Corporate Card tests",
+      "category": "ENVIRONMENT",
+      "confidence": "MEDIUM",
+      "rootCauseStep": "step7 : Card Information element not found (clickElement)",
+      "reasoning": "Both Corporate Card field tests (HZN-198824, HZN-198826) fail at step7 with an identical ~35 second timeout on the 'Card Information' element, before any assertion on the Corporate Card value itself can run.",
+      "recommendedAction": "Confirm the Card Information panel loads for a personal customer under the current build before re-running these two cases; if it does, refresh the locator.",
+      "jiraDraft": {
+        "title": "",
+        "description": ""
+      }
+    },
+    {
+      "candidateIds": [
+        "C6"
+      ],
+      "title": "Modify Names panel unreachable further into the same encode-name flow",
+      "category": "ENVIRONMENT",
+      "confidence": "MEDIUM",
+      "rootCauseStep": "step16 : Modify Names element not found (clickElement)",
+      "reasoning": "Two cases reach step16 - further than cluster C1's step5 failure gets in other cases - then time out for ~36 seconds on 'Modify Names'. Same broad Customer-Encode-Name flow as clusters C1 and C7, but a later, distinct control, suggesting more than one element on this flow is currently unreachable.",
+      "recommendedAction": "Treat as a separate defect from the Customer element issue - verify the Modify Names control specifically, since these two cases got further into the flow before failing.",
+      "jiraDraft": {
+        "title": "",
+        "description": ""
+      }
+    },
+    {
+      "candidateIds": [
+        "C7"
+      ],
+      "title": "Encode Name field itself is unreachable at step18",
+      "category": "ENVIRONMENT",
+      "confidence": "MEDIUM",
+      "rootCauseStep": "step18 : Encode Name element not found (clearText)",
+      "reasoning": "Three cases fail trying to clear the 'Encode Name' field - the field this suite exists to validate - after a ~36 second wait each time. Combined with clusters C1 and C6 failing on other controls earlier or later in the same flow, this suggests the Customer Encode Name screen has multiple currently-broken controls rather than one isolated locator.",
+      "recommendedAction": "Escalate as a screen-level issue on the Customer Encode Name page rather than three separate locator tickets - confirm with the dev team whether this screen changed recently.",
+      "jiraDraft": {
+        "title": "",
+        "description": ""
+      }
+    },
+    {
+      "candidateIds": [
+        "C4"
+      ],
+      "title": "Card save rejected with an object-state error on Corporate Card",
+      "category": "APP_BUG",
+      "confidence": "HIGH",
+      "rootCauseStep": "step3 : The current operation cannot be performed because of the object state. (setText)",
+      "reasoning": "Both cases fail in under 1 second (0.8s and 1.0s) - not a timeout. The application is actively rejecting the setText action with an explicit backend message about object state, which is the application responding with a real error, not a missing element.",
+      "recommendedAction": "File as a defect - reproduce by setting the Corporate Card field on a newly created card account and capture the exact object state the backend is rejecting.",
+      "jiraDraft": {
+        "title": "Card save blocked by 'operation cannot be performed because of the object state' on Corporate Card field",
+        "description": "Setting the Corporate Card field (step3, setText) on HZN-198827 and HZN-198828 is rejected in under 1 second with 'The current operation cannot be performed because of the object state.' Both cases fail identically, ruling out a one-off. Reproduce on a fresh Personal and Non-Personal customer card account and capture the account/card state at the time of the call."
+      }
+    },
+    {
+      "candidateIds": [
+        "C5"
+      ],
+      "title": "Corporate Value shows 'N - No' instead of the expected 'Y - Yes'",
+      "category": "APP_BUG",
+      "confidence": "HIGH",
+      "rootCauseStep": "step11 : value N - No did not match with Y - Yes (verifyValues)",
+      "reasoning": "Both cases assert Corporate Value should read 'Y - Yes' and instead get 'N - No', in 0.1 seconds - an instant comparison failure, not a timeout, meaning the field loaded correctly but holds the wrong value.",
+      "recommendedAction": "File as a defect - the Corporate Value field is not flipping to Y as expected; reproduce on HZN-198829/198830's exact steps and check the field-mapping logic server-side.",
+      "jiraDraft": {
+        "title": "Corporate Value stays 'N - No' when Corporate Card field should drive it to 'Y - Yes'",
+        "description": "HZN-198829 and HZN-198830 set the Corporate Card field then assert Corporate Value equals 'Y - Yes' at step11 (verifyValues). Both get 'N - No' instead, failing in 0.1s (clean assertion mismatch, not a timeout). Suggests Corporate Value is not being updated by the Corporate Card change for at least one customer type."
+      }
+    },
+    {
+      "candidateIds": [
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "title": "Other failures without a clear shared cause - needs individual review",
+      "category": "TEST_ISSUE",
+      "confidence": "LOW",
+      "rootCauseStep": "8 unrelated failures across 5 different screens, no single dominant step",
+      "reasoning": "These 8 failures share only weak, coincidental signals: three share nothing but the generic 'click' keyword ('Customer Name element not found', 'Actions element not found', 'Finish is disabled'), two share only 'selectByValue' ('Product Type not found', 'Package not found'), and three are single, unrelated occurrences. Grouping them further would be guessing rather than diagnosing.",
+      "recommendedAction": "Review each of these 8 failures individually rather than as one group - the shared Avo keyword between some of them is not strong enough evidence of a shared root cause.",
+      "jiraDraft": {
+        "title": "",
+        "description": ""
+      }
+    }
+  ],
+  "facts": {
+    "reportsUploaded": 1,
+    "testCasesAnalysed": 61,
+    "totalSteps": 4348,
+    "passedSteps": 2892,
+    "failedSteps": 34,
+    "skippedSteps": 1422,
+    "skippedPercentOfRun": 32.7,
+    "testCasesNeverExecuted": 0,
+    "terminatedSteps": 0,
+    "stepsPassedOnlyViaSelfHeal": 1445,
+    "selfHealPercentOfPasses": 50.0,
+    "minutesLostOnFailures": 14,
+    "secondsLostOnFailures": 861,
+    "perReport": [
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183456 - Verify Error While Changing Customer Encode Name Of ATM Card In ICT For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:41:08.171Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 32,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17038 - HZN-183457 - Verify Error While Changing Customer Encode Name Of Master Debit Card In ICT For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:05:05.525Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 37,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183458 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In ICT For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:05:17.027Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 37,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183459 - Verify Error While Changing Customer Encode Name Of PVT Card In ICT For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:05:27.622Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 26,
+        "failed": 1,
+        "skipped": 36,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 9,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step1 : Customer Name element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17038 - HZN-183460 - Verify Error While Changing Customer Encode Name Of Master Credit Card In ICT For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:05:39.611Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 37,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183461 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In ICT For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:05:52.844Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 37,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183462 - Verify Error While Changing Customer Encode Name Of ATM Card In ICT For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:06:37.246Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 35,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 37,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17037 - HZN-183463 - Verify Error While Changing Customer Encode Name Of Master Debit Card In ICT For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:06:47.226Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 35,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183464 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In ICT For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:06:57.103Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 37,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183465 - Verify Error While Changing Customer Encode Name Of PVT Card In ICT For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:07:09.146Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 35,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 34,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17037 - HZN-183466 - Verify Error While Changing Customer Encode Name Of Master Credit Card In ICT For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:07:18.776Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 35,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 34,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17048 - HZN-183467 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In ICT For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:08:05.600Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 25,
+        "failed": 1,
+        "skipped": 35,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 8,
+        "secondsLostOnFailures": 37,
+        "firstFailingStep": " / step5 : Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17052 - HZN-T184282 - Verify Error While Changing Customer Encode Name Of Newly Created PVT Card In ICT For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:08:17.022Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 111,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 53,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17052 - HZN-T184283 - Verify Error While Changing Customer Encode Name Of Newly Created VISA Credit Card In ICT For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:08:28.067Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 152,
+        "failed": 1,
+        "skipped": 52,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 99,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": " / step5 : Product Type not found with given value ['VCC']",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20226 - HZN-186590 - Verify Error When Different Product And  OrderID Given During Order Check In Process",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:08:38.704Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 35,
+        "failed": 1,
+        "skipped": 20,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 18,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step1 : OrderID Number element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20526 - HZN-186591 - Verify Error When Same Product And  OrderID Given As Blank During Order Check In Process",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:08:52.146Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 35,
+        "failed": 1,
+        "skipped": 19,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 18,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step1 : OrderID Number element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20549 - HZN-186592 - Verify Error When Same Product And  Incorrect OrderID Given During Order Check In Process",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:09:27.167Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 35,
+        "failed": 1,
+        "skipped": 20,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 18,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step1 : OrderID Number element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17884 - HZN-198418 - Card Management Controls-Start Card-Inventory-Validate User Should Not Be Allowed To Stock Order With 0 Sleeve Count",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:10:16.587Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 24,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17885 - HZN-198429 - Card Management Controls-Start Card Controls-Click On Select-Then Click On Add-To-Add Product Type Details There Validate If We Get Proper Error Message In Case No Product Type Is Selected",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:10:27.127Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 33,
+        "failed": 1,
+        "skipped": 28,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 16,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step7 : Actions element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17897 - HZN-198430 - Card Management Controls-Start Card Controls-Validate Order Stock Functionality For The Start Cards",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:48:37.908Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 27,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T19988 - HZN-182767 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Customers In New Account Session",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:10:57.124Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 1,
+        "skipped": 20,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 21,
+        "secondsLostOnFailures": 1,
+        "firstFailingStep": " / step7 : Related Customers is not displayed",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T19989 - HZN-182768 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Customers In Deposit Origination Session",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:11:07.761Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 47,
+        "failed": 1,
+        "skipped": 29,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 22,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": " / step4 : Package not found with given value ['2: CSIPKG']",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20079 - HZN-182769 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Non Personal Customers In Deposit Origination Session",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:11:47.329Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 43,
+        "failed": 1,
+        "skipped": 19,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 19,
+        "secondsLostOnFailures": 2,
+        "firstFailingStep": " / step5 : Finish is disabled",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20080 - HZN-182770 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Non Personal Customers In New Account Session",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:12:00.111Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 1,
+        "skipped": 8,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 20,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": " / step7 : The object is not displayed.",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20188 - HZN-182771 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page And User Is Able To Enter Card Number Manually In New Account Session",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:12:26.908Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 51,
+        "failed": 1,
+        "skipped": 13,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 25,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step21 : Primary element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18176 - HZN-178793 - Status Field Is Not Left Blank And Display An Error Message For Existing Product Types",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:51:00.880Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 23,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18178 - HZN-178941 - Corporate Card Field Is Not Left Blank And Display An Error Message For Existing Product Types",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:51:13.018Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 21,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18179 - HZN-178947 - DD Inactive Card Fee Field Is Not Left Blank And Display An Error Message For Existing Product Types",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:51:39.744Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 23,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18181 - HZN-179040 - SV Inactive Card Fee Field Is Not Left Blank And Display An Error Message For Existing Product Types",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:52:00.007Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 22,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18182 - HZN-179817 - Chip Card Field Is Not Left Blank And Display An Error Message For Existing Product Types",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:52:29.935Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 21,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18183 - HZN-179818 - Purge Inactive Card Field Is Not Left Blank And Display An Error Message For Existing Product Type",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:52:48.322Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 21,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17882 - HZN-198293 - Card Management Controls Start Card Controls Try To Click On Actions Then Select And There Is No Inventory Section Make Attention To Field As Blank And Try To Validate For The Server Procession Error",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:53:12.183Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 27,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17906 - HZN-198440 - Card Management Controls Start Card Controls Click On Action Select Choose Action As Re Assign Then Try To Enter Invalid PAN Numbers Validate If We Get Proper Error Message",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:53:27.790Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 26,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18022 - HZN-198441 - Controls Card Management Start Card Controls Click To Actions And Then Select Try To Add All Product Types Then Again Validate The Error Message We Get By Keeping Product Type As Blank After Adding All The Product Types",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:12:47.586Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 45,
+        "failed": 1,
+        "skipped": 10,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 23,
+        "secondsLostOnFailures": 1,
+        "firstFailingStep": " / step2 : value Product Type must be selected. did not match with All available Start Card product types have already been added",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17438 - HZN-199344 -Verify Signify Field Resets To Feature Not In Use When Allow Same Day Is Disabled At System Level",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:54:15.782Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 20,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17440 - HZN-199372 - System Level - Verify Error Message When Allow Same Day ACH Is Enabled But Signify Value Still Set To Feature not In Use",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:54:34.261Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 25,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18112 - HZN-198824 - Card Information Page If Corporate Card field Is C While Creating A Card Account Select Personal Customer The Corporate Value Should Be N",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:13:26.852Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 40,
+        "failed": 1,
+        "skipped": 59,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 21,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step7 : Card Information element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18113 - HZN-198826 - Card Information Page If Corporate Card Field Is C While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be Y",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:13:37.588Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 40,
+        "failed": 1,
+        "skipped": 68,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 21,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step7 : Card Information element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18194 - HZN-198827 - Card Information Page If Corporate Card Field Is N While Creating A Card Account Select Personal Customer The Corporate Value Should Be N",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:13:47.620Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 65,
+        "failed": 1,
+        "skipped": 42,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 38,
+        "secondsLostOnFailures": 1,
+        "firstFailingStep": " / step3 : The current operation cannot be performed because of the object state.",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18195 - HZN-198828 - Card Information Page If Corporate Card Field Is N While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be N",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:14:20.594Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 65,
+        "failed": 1,
+        "skipped": 42,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 38,
+        "secondsLostOnFailures": 1,
+        "firstFailingStep": " / step3 : The current operation cannot be performed because of the object state.",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18362 - HZN-198829 - Card Information Page If Corporate Card Field Is Y While Creating A Card Account Select Personal Customer The Corporate Value Should Be Y",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:14:57.409Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 1,
+        "skipped": 61,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 24,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": " / step11 : value N - No did not match with Y - Yes",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T18365 - HZN-198830 - Card Information Page If Corporate Card Field Is Y While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be Y",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:15:07.344Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 1,
+        "skipped": 62,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 24,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": " / step11 : value N - No did not match with Y - Yes",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20221 - HZN-178447 - Verify Address Line 2 Value Populated On Start Card Control Branch Window",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:15:17.718Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 43,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20212 - HZN-172912 - Verify Existing Start Card Branch Successfully Saved To The Start Card Controls",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:15:29.487Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 59,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 30,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T20211 - HZN-177303 - Verify Branch Successfully Added To The Start Card Controls",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:16:05.934Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 62,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T19015 - HZN-186060 - Verify Fields Name Card Production And Keep Existing Pin Reflecting As Per Standards Under Controls",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:57:39.763Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 22,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T19016 - HZN-186061 - Verify Fields Name Keep Existing Pin Reflecting As Per Standards Under Operations",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:57:48.134Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 18,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17039 - HZN-181755 - Verify Error While Changing Customer Encode Name Of ATM Card In APX For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:58:41.282Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 31,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17047 - HZN-181756 - Verify Error While Changing Customer Encode Name Of Master Debit Card In APX For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:16:16.903Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 32,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T16902 - HZN-181757 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In APX For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:59:06.666Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 32,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17039 - HZN-181758 - Verify Error While Changing Customer Encode Name Of PVT Card In APX For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:16:28.870Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 42,
+        "failed": 1,
+        "skipped": 20,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 17,
+        "secondsLostOnFailures": 37,
+        "firstFailingStep": " / step16 : Modify Names element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17047 - HZN-181759 - Verify Error While Changing Customer Encode Name Of Master Credit Card In APX For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T12:59:21.003Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 32,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T16902 - HZN-181760 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In APX For Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:00:36.679Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 32,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17046 - HZN-181761 - Verify Error While Changing Customer Encode Name Of ATM Card In APX For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:17:26.909Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 1,
+        "skipped": 16,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 18,
+        "secondsLostOnFailures": 37,
+        "firstFailingStep": " / step18 : Encode Name element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T16939 - HZN-181762 - Verify Error While Changing Customer Encode Name Of Master Debit Card In APX For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:17:48.056Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 42,
+        "failed": 1,
+        "skipped": 20,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 17,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step16 : Modify Names element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17040 - HZN-181763 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In APX For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:18:17.290Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 1,
+        "skipped": 16,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 18,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step18 : Encode Name element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17046 - HZN-181764 - Verify Error While Changing Customer Encode Name Of PVT Card In APX For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:18:26.774Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 44,
+        "failed": 1,
+        "skipped": 16,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 18,
+        "secondsLostOnFailures": 36,
+        "firstFailingStep": " / step18 : Encode Name element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T16939 - HZN-181765 - Verify Error While Changing Customer Encode Name Of Master Credit Card In APX For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:02:38.999Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 61,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 31,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17040 - HZN-183455 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In APX For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:03:19.702Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "PASS",
+        "groupCount": 1,
+        "passed": 61,
+        "failed": 0,
+        "skipped": 0,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 31,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T17051 - HZN-T184281 - Verify Error While Changing Customer Encode Name Of Newly Created Master Credit Card In APX For Non Personal Customer",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:19:28.271Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 22,
+        "failed": 1,
+        "skipped": 186,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 7,
+        "secondsLostOnFailures": 35,
+        "firstFailingStep": " / step2 : Add Customer element not found",
+        "groups": [
+          ""
+        ]
+      },
+      {
+        "source": "CardManagement_Run_No__30_detailed.json",
+        "testCase": "HZN-T23375 -HZN-169335-Verify That Product Types With Card Production Option N Or X and Start Card Enabled Yes Are Not Available To Add To The Inventory",
+        "project": "HZN-Automation",
+        "startTime": "2026-07-29T13:19:47.344Z",
+        "browser": "Chrome",
+        "environment": "https://quality2.fnfis.com:17000/HORIZON/xe-app/index.html?idpbypass=true",
+        "overallStatus": "FAIL",
+        "groupCount": 1,
+        "passed": 56,
+        "failed": 0,
+        "skipped": 69,
+        "neverExecuted": false,
+        "passedOnlyViaSelfHeal": 35,
+        "secondsLostOnFailures": 0,
+        "firstFailingStep": "",
+        "groups": [
+          ""
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "candidateId": "C1",
+      "pattern": "SAME_ERROR_SIGNATURE",
+      "evidenceHint": "failures share the same error shape",
+      "memberCount": 10,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T17038 - HZN-183457 - Verify Error While Changing Customer Encode Name Of Master Debit Card In ICT For Personal Customer",
+        "HZN-T17048 - HZN-183458 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In ICT For Personal Customer",
+        "HZN-T17038 - HZN-183460 - Verify Error While Changing Customer Encode Name Of Master Credit Card In ICT For Personal Customer",
+        "HZN-T17048 - HZN-183461 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In ICT For Personal Customer",
+        "HZN-T17048 - HZN-183462 - Verify Error While Changing Customer Encode Name Of ATM Card In ICT For Non Personal Customer",
+        "HZN-T17037 - HZN-183463 - Verify Error While Changing Customer Encode Name Of Master Debit Card In ICT For Non Personal Customer",
+        "HZN-T17048 - HZN-183464 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In ICT For Non Personal Customer",
+        "HZN-T17048 - HZN-183465 - Verify Error While Changing Customer Encode Name Of PVT Card In ICT For Non Personal Customer",
+        "HZN-T17037 - HZN-183466 - Verify Error While Changing Customer Encode Name Of Master Credit Card In ICT For Non Personal Customer",
+        "HZN-T17048 - HZN-183467 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In ICT For Non Personal Customer"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17038 - HZN-183457 - Verify Error While Changing Customer Encode Name Of Master Debit Card In ICT For Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 36.5
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17048 - HZN-183458 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In ICT For Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 35.6
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17038 - HZN-183460 - Verify Error While Changing Customer Encode Name Of Master Credit Card In ICT For Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 34.8
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17048 - HZN-183461 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In ICT For Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 35.2
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17048 - HZN-183462 - Verify Error While Changing Customer Encode Name Of ATM Card In ICT For Non Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 37.0
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17037 - HZN-183463 - Verify Error While Changing Customer Encode Name Of Master Debit Card In ICT For Non Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 35.4
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17048 - HZN-183464 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In ICT For Non Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 35.2
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17048 - HZN-183465 - Verify Error While Changing Customer Encode Name Of PVT Card In ICT For Non Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 34.3
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17037 - HZN-183466 - Verify Error While Changing Customer Encode Name Of Master Credit Card In ICT For Non Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 34.5
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#26",
+          "testCase": "HZN-T17048 - HZN-183467 - Verify Error While Changing Customer Encode Name Of Visa Credit Card In ICT For Non Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Customer'",
+          "error": "Customer element not found",
+          "elapsedSeconds": 37.1
+        }
+      ],
+      "blockedStepsDownstream": 3600
+    },
+    {
+      "candidateId": "C2",
+      "pattern": "SAME_ERROR_SIGNATURE",
+      "evidenceHint": "failures share the same error shape",
+      "memberCount": 3,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T20226 - HZN-186590 - Verify Error When Different Product And  OrderID Given During Order Check In Process",
+        "HZN-T20526 - HZN-186591 - Verify Error When Same Product And  OrderID Given As Blank During Order Check In Process",
+        "HZN-T20549 - HZN-186592 - Verify Error When Same Product And  Incorrect OrderID Given During Order Check In Process"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#36",
+          "testCase": "HZN-T20226 - HZN-186590 - Verify Error When Different Product And  OrderID Given During Order Check In Process",
+          "group": "",
+          "step": "step1",
+          "keyword": "getElementText",
+          "status": "FAIL",
+          "description": "Get the text of the element 'OrderID Number' and save the text  'None' in '{orderID}'",
+          "error": "OrderID Number element not found",
+          "elapsedSeconds": 35.2
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#36",
+          "testCase": "HZN-T20526 - HZN-186591 - Verify Error When Same Product And  OrderID Given As Blank During Order Check In Process",
+          "group": "",
+          "step": "step1",
+          "keyword": "getElementText",
+          "status": "FAIL",
+          "description": "Get the text of the element 'OrderID Number' and save the text  'None' in '{orderID}'",
+          "error": "OrderID Number element not found",
+          "elapsedSeconds": 34.9
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#36",
+          "testCase": "HZN-T20549 - HZN-186592 - Verify Error When Same Product And  Incorrect OrderID Given During Order Check In Process",
+          "group": "",
+          "step": "step1",
+          "keyword": "getElementText",
+          "status": "FAIL",
+          "description": "Get the text of the element 'OrderID Number' and save the text  'None' in '{orderID}'",
+          "error": "OrderID Number element not found",
+          "elapsedSeconds": 35.6
+        }
+      ],
+      "blockedStepsDownstream": 177
+    },
+    {
+      "candidateId": "C3",
+      "pattern": "SAME_ERROR_SIGNATURE",
+      "evidenceHint": "failures share the same error shape",
+      "memberCount": 2,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T18112 - HZN-198824 - Card Information Page If Corporate Card field Is C While Creating A Card Account Select Personal Customer The Corporate Value Should Be N",
+        "HZN-T18113 - HZN-198826 - Card Information Page If Corporate Card Field Is C While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be Y"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#41",
+          "testCase": "HZN-T18112 - HZN-198824 - Card Information Page If Corporate Card field Is C While Creating A Card Account Select Personal Customer The Corporate Value Should Be N",
+          "group": "",
+          "step": "step7",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Card Information'",
+          "error": "Card Information element not found",
+          "elapsedSeconds": 35.7
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#41",
+          "testCase": "HZN-T18113 - HZN-198826 - Card Information Page If Corporate Card Field Is C While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be Y",
+          "group": "",
+          "step": "step7",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Card Information'",
+          "error": "Card Information element not found",
+          "elapsedSeconds": 35.0
+        }
+      ],
+      "blockedStepsDownstream": 254
+    },
+    {
+      "candidateId": "C4",
+      "pattern": "SAME_ERROR_SIGNATURE",
+      "evidenceHint": "failures share the same error shape",
+      "memberCount": 2,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T18194 - HZN-198827 - Card Information Page If Corporate Card Field Is N While Creating A Card Account Select Personal Customer The Corporate Value Should Be N",
+        "HZN-T18195 - HZN-198828 - Card Information Page If Corporate Card Field Is N While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be N"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#66",
+          "testCase": "HZN-T18194 - HZN-198827 - Card Information Page If Corporate Card Field Is N While Creating A Card Account Select Personal Customer The Corporate Value Should Be N",
+          "group": "",
+          "step": "step3",
+          "keyword": "setText",
+          "status": "FAIL",
+          "description": "Enter text 'A/' in the  'Encode Names'.",
+          "error": "The current operation cannot be performed because of the object state.",
+          "elapsedSeconds": 0.8
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#66",
+          "testCase": "HZN-T18195 - HZN-198828 - Card Information Page If Corporate Card Field Is N While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be N",
+          "group": "",
+          "step": "step3",
+          "keyword": "setText",
+          "status": "FAIL",
+          "description": "Enter text 'A/' in the  'Encode Names'.",
+          "error": "The current operation cannot be performed because of the object state.",
+          "elapsedSeconds": 1.0
+        }
+      ],
+      "blockedStepsDownstream": 168
+    },
+    {
+      "candidateId": "C5",
+      "pattern": "SAME_ERROR_SIGNATURE",
+      "evidenceHint": "failures share the same error shape",
+      "memberCount": 2,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T18362 - HZN-198829 - Card Information Page If Corporate Card Field Is Y While Creating A Card Account Select Personal Customer The Corporate Value Should Be Y",
+        "HZN-T18365 - HZN-198830 - Card Information Page If Corporate Card Field Is Y While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be Y"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#45",
+          "testCase": "HZN-T18362 - HZN-198829 - Card Information Page If Corporate Card Field Is Y While Creating A Card Account Select Personal Customer The Corporate Value Should Be Y",
+          "group": "",
+          "step": "step11",
+          "keyword": "verifyValues",
+          "status": "FAIL",
+          "description": "Verify values '{corporateValue}' and '|defaultValue|' and save the result in ''.",
+          "error": "value N - No did not match with Y - Yes",
+          "elapsedSeconds": 0.1
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#45",
+          "testCase": "HZN-T18365 - HZN-198830 - Card Information Page If Corporate Card Field Is Y While Creating A Card Account Select Non-Personal Customer The Corporate Value Should Be Y",
+          "group": "",
+          "step": "step11",
+          "keyword": "verifyValues",
+          "status": "FAIL",
+          "description": "Verify values '{corporateValue}' and '|defaultValue|' and save the result in ''.",
+          "error": "value N - No did not match with Y - Yes",
+          "elapsedSeconds": 0.1
+        }
+      ],
+      "blockedStepsDownstream": 398
+    },
+    {
+      "candidateId": "C6",
+      "pattern": "SAME_ERROR_SIGNATURE",
+      "evidenceHint": "failures share the same error shape",
+      "memberCount": 2,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T17039 - HZN-181758 - Verify Error While Changing Customer Encode Name Of PVT Card In APX For Personal Customer",
+        "HZN-T16939 - HZN-181762 - Verify Error While Changing Customer Encode Name Of Master Debit Card In APX For Non Personal Customer"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#43",
+          "testCase": "HZN-T17039 - HZN-181758 - Verify Error While Changing Customer Encode Name Of PVT Card In APX For Personal Customer",
+          "group": "",
+          "step": "step16",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Modify Names'",
+          "error": "Modify Names element not found",
+          "elapsedSeconds": 37.2
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#43",
+          "testCase": "HZN-T16939 - HZN-181762 - Verify Error While Changing Customer Encode Name Of Master Debit Card In APX For Non Personal Customer",
+          "group": "",
+          "step": "step16",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Modify Names'",
+          "error": "Modify Names element not found",
+          "elapsedSeconds": 35.7
+        }
+      ],
+      "blockedStepsDownstream": 80
+    },
+    {
+      "candidateId": "C7",
+      "pattern": "SAME_ERROR_SIGNATURE",
+      "evidenceHint": "failures share the same error shape",
+      "memberCount": 3,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T17046 - HZN-181761 - Verify Error While Changing Customer Encode Name Of ATM Card In APX For Non Personal Customer",
+        "HZN-T17040 - HZN-181763 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In APX For Non Personal Customer",
+        "HZN-T17046 - HZN-181764 - Verify Error While Changing Customer Encode Name Of PVT Card In APX For Non Personal Customer"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#45",
+          "testCase": "HZN-T17046 - HZN-181761 - Verify Error While Changing Customer Encode Name Of ATM Card In APX For Non Personal Customer",
+          "group": "",
+          "step": "step18",
+          "keyword": "clearText",
+          "status": "FAIL",
+          "description": "Clear text from the 'Encode Name'",
+          "error": "Encode Name element not found",
+          "elapsedSeconds": 36.7
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#45",
+          "testCase": "HZN-T17040 - HZN-181763 - Verify Error While Changing Customer Encode Name Of Visa Debit Card In APX For Non Personal Customer",
+          "group": "",
+          "step": "step18",
+          "keyword": "clearText",
+          "status": "FAIL",
+          "description": "Clear text from the 'Encode Name'",
+          "error": "Encode Name element not found",
+          "elapsedSeconds": 36.4
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#45",
+          "testCase": "HZN-T17046 - HZN-181764 - Verify Error While Changing Customer Encode Name Of PVT Card In APX For Non Personal Customer",
+          "group": "",
+          "step": "step18",
+          "keyword": "clearText",
+          "status": "FAIL",
+          "description": "Clear text from the 'Encode Name'",
+          "error": "Encode Name element not found",
+          "elapsedSeconds": 36.5
+        }
+      ],
+      "blockedStepsDownstream": 597
+    },
+    {
+      "candidateId": "C8",
+      "pattern": "SAME_KEYWORD",
+      "evidenceHint": "failures share the same Avo keyword",
+      "memberCount": 3,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T17048 - HZN-183459 - Verify Error While Changing Customer Encode Name Of PVT Card In ICT For Personal Customer",
+        "HZN-T17885 - HZN-198429 - Card Management Controls-Start Card Controls-Click On Select-Then Click On Add-To-Add Product Type Details There Validate If We Get Proper Error Message In Case No Product Type Is Selected",
+        "HZN-T20079 - HZN-182769 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Non Personal Customers In Deposit Origination Session"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#27",
+          "testCase": "HZN-T17048 - HZN-183459 - Verify Error While Changing Customer Encode Name Of PVT Card In ICT For Personal Customer",
+          "group": "",
+          "step": "step1",
+          "keyword": "click",
+          "status": "FAIL",
+          "description": "Click on 'Customer Name'",
+          "error": "Customer Name element not found",
+          "elapsedSeconds": 34.7
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#34",
+          "testCase": "HZN-T17885 - HZN-198429 - Card Management Controls-Start Card Controls-Click On Select-Then Click On Add-To-Add Product Type Details There Validate If We Get Proper Error Message In Case No Product Type Is Selected",
+          "group": "",
+          "step": "step7",
+          "keyword": "click",
+          "status": "FAIL",
+          "description": "Click on 'Actions'",
+          "error": "Actions element not found",
+          "elapsedSeconds": 35.6
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#44",
+          "testCase": "HZN-T20079 - HZN-182769 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Non Personal Customers In Deposit Origination Session",
+          "group": "",
+          "step": "step5",
+          "keyword": "click",
+          "status": "FAIL",
+          "description": "Click on 'Finish'",
+          "error": "Finish is disabled",
+          "elapsedSeconds": 1.5
+        }
+      ],
+      "blockedStepsDownstream": 83
+    },
+    {
+      "candidateId": "C9",
+      "pattern": "SAME_KEYWORD",
+      "evidenceHint": "failures share the same Avo keyword",
+      "memberCount": 2,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T17052 - HZN-T184283 - Verify Error While Changing Customer Encode Name Of Newly Created VISA Credit Card In ICT For Non Personal Customer",
+        "HZN-T19989 - HZN-182768 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Customers In Deposit Origination Session"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#153",
+          "testCase": "HZN-T17052 - HZN-T184283 - Verify Error While Changing Customer Encode Name Of Newly Created VISA Credit Card In ICT For Non Personal Customer",
+          "group": "",
+          "step": "step5",
+          "keyword": "selectByValue",
+          "status": "FAIL",
+          "description": "selectByValue Executed",
+          "error": "Product Type not found with given value ['VCC']",
+          "elapsedSeconds": 0.3
+        },
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#48",
+          "testCase": "HZN-T19989 - HZN-182768 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page While Selecting Multiple Customers In Deposit Origination Session",
+          "group": "",
+          "step": "step4",
+          "keyword": "selectByValue",
+          "status": "FAIL",
+          "description": "selectByValue Executed",
+          "error": "Package not found with given value ['2: CSIPKG']",
+          "elapsedSeconds": 0.2
+        }
+      ],
+      "blockedStepsDownstream": 81
+    },
+    {
+      "candidateId": "C10",
+      "pattern": "ISOLATED",
+      "evidenceHint": "a single unrelated failure",
+      "memberCount": 1,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T20188 - HZN-182771 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page And User Is Able To Enter Card Number Manually In New Account Session"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#52",
+          "testCase": "HZN-T20188 - HZN-182771 - Verify Related Customer Filelds Are Reflected In Customer To Account Relationship Page And User Is Able To Enter Card Number Manually In New Account Session",
+          "group": "",
+          "step": "step21",
+          "keyword": "selectCheckbox",
+          "status": "FAIL",
+          "description": "Select 'Primary'",
+          "error": "Primary element not found",
+          "elapsedSeconds": 35.2
+        }
+      ],
+      "blockedStepsDownstream": 13
+    },
+    {
+      "candidateId": "C11",
+      "pattern": "ISOLATED",
+      "evidenceHint": "a single unrelated failure",
+      "memberCount": 1,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T18022 - HZN-198441 - Controls Card Management Start Card Controls Click To Actions And Then Select Try To Add All Product Types Then Again Validate The Error Message We Get By Keeping Product Type As Blank After Adding All The Product Types"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#46",
+          "testCase": "HZN-T18022 - HZN-198441 - Controls Card Management Start Card Controls Click To Actions And Then Select Try To Add All Product Types Then Again Validate The Error Message We Get By Keeping Product Type As Blank After Adding All The Product Types",
+          "group": "",
+          "step": "step2",
+          "keyword": "verifyValues",
+          "status": "FAIL",
+          "description": "Verify values '{errorMessage}' and '|productTypeErrorMessage|' and save the result in '{status}'.",
+          "error": "value Product Type must be selected. did not match with All available Start Card product types have already been added",
+          "elapsedSeconds": 0.7
+        }
+      ],
+      "blockedStepsDownstream": 10
+    },
+    {
+      "candidateId": "C12",
+      "pattern": "ISOLATED",
+      "evidenceHint": "a single unrelated failure",
+      "memberCount": 1,
+      "groups": [
+        ""
+      ],
+      "testCases": [
+        "HZN-T17051 - HZN-T184281 - Verify Error While Changing Customer Encode Name Of Newly Created Master Credit Card In APX For Non Personal Customer"
+      ],
+      "steps": [
+        {
+          "stepKey": "CardManagement_Run_No__30_detailed.json#23",
+          "testCase": "HZN-T17051 - HZN-T184281 - Verify Error While Changing Customer Encode Name Of Newly Created Master Credit Card In APX For Non Personal Customer",
+          "group": "",
+          "step": "step2",
+          "keyword": "clickElement",
+          "status": "FAIL",
+          "description": "Click on 'Add Customer'",
+          "error": "Add Customer element not found",
+          "elapsedSeconds": 34.6
+        }
+      ],
+      "blockedStepsDownstream": 186
+    }
+  ]
+}
