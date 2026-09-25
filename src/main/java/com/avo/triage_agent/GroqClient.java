@@ -18,8 +18,10 @@ import java.util.regex.Pattern;
 public class GroqClient {
 
     static {
+    if (System.getProperty("os.name", "").toLowerCase().contains("win")) {
         System.setProperty("javax.net.ssl.trustStoreType", "Windows-ROOT");
     }
+}
 
     private static final String URL = "https://api.groq.com/openai/v1/chat/completions";
     private static final String MODEL = "openai/gpt-oss-120b";
